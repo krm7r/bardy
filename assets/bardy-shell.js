@@ -2,6 +2,9 @@
 (() => {
   if (window.__bardyShell) return;
   window.__bardyShell = true;
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' }).catch(() => {});
+  }
   const KEY = 'bardy:shell:v1';
   const DEFAULTS = { bgShow: true, bgAuto: true, bgInterval: 30, bgIndex: -1, radioShow: true, volume: 0.8, playing: false };
   let st = { ...DEFAULTS };
@@ -148,7 +151,7 @@
   /* ---------- Sidebar ---------- */
   const tab = el('button', 'bs-tab', '<b aria-hidden="true">☰</b><span>الأقسام والإعدادات</span>'); tab.type = 'button'; tab.setAttribute('aria-label', 'فتح قائمة بردي'); tab.setAttribute('aria-haspopup', 'dialog');
   const backdrop = el('div', 'bs-backdrop');
-  const side = el('aside', 'bs-side'); side.setAttribute('aria-hidden', 'true'); side.setAttribute('aria-label', 'قائمة بردي');
+  const side = el('aside', 'bs-side'); side.setAttribute('aria-hidden', 'true'); side.setAttribute('aria-label', 'قائمة بردي'); side.inert = true;
   const nav = PAGES.map(([href, label, ico]) => `<a href="${href}" ${norm(href) === here ? 'aria-current="page"' : ''}><i aria-hidden="true">${ico}</i>${esc(label)}</a>`).join('');
   const info = INFO.map(([href, label]) => `<a href="${href}" ${norm(href) === here ? 'aria-current="page"' : ''}><i aria-hidden="true">•</i>${esc(label)}</a>`).join('');
   side.innerHTML = `<div class="bs-side-head"><img src="/assets/bardy-logo.webp" alt="بردي"><button class="bs-close" type="button" data-bs-close aria-label="إغلاق القائمة">×</button></div><div class="bs-side-body">
@@ -169,12 +172,12 @@
 
   let lastFocus = null;
   function openSide() {
-    lastFocus = document.activeElement; side.classList.add('open'); backdrop.classList.add('open'); side.setAttribute('aria-hidden', 'false');
+    lastFocus = document.activeElement; side.inert = false; side.classList.add('open'); backdrop.classList.add('open'); side.setAttribute('aria-hidden', 'false');
     const d = $('[data-bs-date]', side), now = new Date();
     try { d.innerHTML = `<strong>${new Intl.DateTimeFormat('ar-EG', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(now)}</strong>${new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura', { day: 'numeric', month: 'long', year: 'numeric' }).format(now)}`; } catch { d.hidden = true; }
     $('[data-bs-close]', side).focus();
   }
-  function closeSide() { side.classList.remove('open'); backdrop.classList.remove('open'); side.setAttribute('aria-hidden', 'true'); lastFocus?.focus?.(); }
+  function closeSide() { side.classList.remove('open'); backdrop.classList.remove('open'); side.setAttribute('aria-hidden', 'true'); side.inert = true; lastFocus?.focus?.(); }
   tab.addEventListener('click', openSide); backdrop.addEventListener('click', closeSide);
   side.addEventListener('click', e => {
     if (e.target.closest('[data-bs-close]')) return closeSide();
@@ -191,6 +194,12 @@
     if (k === 'bgAuto' || k === 'bgInterval') restartBgTimer();
   });
   addEventListener('keydown', e => {
+    if (side.classList.contains('open') && e.key === 'Tab') {
+      const focusable = [...side.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])')].filter(node => !node.hidden);
+      const first = focusable[0], last = focusable[focusable.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last?.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first?.focus(); }
+    }
     if (e.key === 'Escape' && side.classList.contains('open')) closeSide();
     if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || '') && !document.activeElement?.isContentEditable) {
       const box = $('.search-wrap input') || $('input[type=search]') || $('input[name=q]');

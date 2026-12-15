@@ -1,4 +1,4 @@
-const VERSION = 'bardy-shell-v42-ondemand';
+const VERSION = 'bardy-shell-v43-offline';
 const OFFLINE_GAMES_CACHE = 'bardy-games-offline-v1';
 const SHELL = [
   '/', '/index.html', '/article.html', '/results.html', '/web.html', '/ai.html',
@@ -25,8 +25,8 @@ const SHELL = [
 ];
 const SHELL_PATHS = new Set(SHELL);
 const OFFLINE_DOCUMENTS = new Map([
-  ['/', '/'], ['/index.html', '/index.html'], ['/article.html', '/article.html'],
-  ['/results.html', '/results.html'], ['/web', '/web.html'], ['/web.html', '/web.html'],
+  ['/', '/'], ['/index.html', '/index.html'], ['/article', '/article.html'], ['/article.html', '/article.html'],
+  ['/results', '/results.html'], ['/results.html', '/results.html'], ['/web', '/web.html'], ['/web.html', '/web.html'],
   ['/ai', '/ai.html'], ['/ai.html', '/ai.html'], ['/images', '/images.html'],
   ['/images.html', '/images.html'], ['/videos', '/videos.html'], ['/videos.html', '/videos.html'],
   ['/news', '/news.html'], ['/news.html', '/news.html'],
@@ -35,6 +35,7 @@ const OFFLINE_DOCUMENTS = new Map([
   ['/tools/weather', '/tools/weather.html'], ['/tools/weather.html', '/tools/weather.html'],
   ['/tools/currencies', '/tools/currencies.html'], ['/tools/currencies.html', '/tools/currencies.html'],
   ['/tools/calc', '/tools/calc.html'], ['/tools/calc.html', '/tools/calc.html'],
+  ['/weather', '/tools/weather.html'], ['/currencies', '/tools/currencies.html'], ['/calc', '/tools/calc.html'],
   ['/events', '/events.html'], ['/events.html', '/events.html'],
   ['/updates', '/updates.html'], ['/updates.html', '/updates.html'],
   ['/about', '/about.html'], ['/about.html', '/about.html'],

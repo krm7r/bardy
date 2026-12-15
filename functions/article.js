@@ -41,7 +41,7 @@ export async function onRequest({ request }) {
     image: [image],
     mainEntityOfPage: canonical,
     url: canonical,
-  });
+  }).replaceAll("<", "\\u003c");
 
   return new Response(`<!doctype html>
 <html lang="ar" dir="rtl">

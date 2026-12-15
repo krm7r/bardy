@@ -199,5 +199,6 @@
       if (navigator.share) { const n = $('native'); n.hidden = false; n.addEventListener('click', () => navigator.share({ title: document.title, text, url }).catch(() => {})); }
     })();
   </script>
+  <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' }).catch(() => {});</script>
 </body>
 </html>

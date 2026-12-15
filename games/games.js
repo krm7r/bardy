@@ -1,6 +1,5 @@
 (function(){
   const OFFLINE_GAMES_CACHE = 'bardy-games-offline-v1';
-  const stage = document.getElementById('games-stage');
   const cards = Array.from(document.querySelectorAll('.arcade-card'));
   const catBtns = Array.from(document.querySelectorAll('.cat-pill'));
   const searchInput = document.getElementById('games-search');
@@ -13,7 +12,6 @@
   const modalClose = document.getElementById('modal-close');
   const modalFull = document.getElementById('modal-fullscreen');
 
-  const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
   let activeCat = 'all';
 
   document.querySelectorAll('[data-games-count]').forEach(el => {
@@ -49,7 +47,6 @@
   function openIframeGame(url, name) {
     if (!modal || !modalIframe) return;
     const wasHidden = modal.hidden;
-    if (stage) stage.hidden = true;
     modalTitle.textContent = name || 'اللعبة';
     modalNewTab.href = url;
     modalIframe.src = url;
@@ -163,25 +160,7 @@
     });
   });
 
-  function selectBuiltIn(name) {
-    const games = window.BardyGames || {};
-    const key = games[name] ? name : 'memory';
-    cards.forEach(c => {
-      const btn = c.querySelector('[data-game-tab]');
-      c.classList.toggle('active', btn && btn.dataset.gameTab === key);
-    });
-    if (stage && typeof games[key] === 'function') {
-      stage.hidden = false;
-      games[key](stage, esc);
-      stage.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-  }
-
   document.querySelectorAll('[data-iframe]').forEach(btn => {
     btn.addEventListener('click', () => openIframeGame(btn.dataset.iframe, btn.dataset.name));
-  });
-
-  document.querySelectorAll('[data-game-tab]').forEach(btn => {
-    btn.addEventListener('click', () => selectBuiltIn(btn.dataset.gameTab));
   });
 })();
