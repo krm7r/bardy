@@ -43,9 +43,9 @@
     } catch {}
   }
   const PAGES = [
-    ['/', 'الرئيسية', '⌂'], ['/web.html', 'الويب', '🔎'], ['/ai.html', 'الإجابات الذكية', '✨'], ['/images.html', 'الصور', '🖼'],
-    ['/videos.html', 'الفيديو', '▶'], ['/news.html', 'مدونة الأخبار', '📰'], ['/local.html', 'أنشطة محلية', '📍'], ['/events.html', 'الأحداث', '🎭'],
-    ['/weather.html', 'الطقس', '☀️'], ['/currencies.html', 'أسعار العملات', '💱'], ['/calc.html', 'الحاسبة', '🧮'],
+    ['/', 'الرئيسية', '⌂'], ['/web', 'الويب', '🔎'], ['/ai', 'الإجابات الذكية', '✨'], ['/images', 'الصور', '🖼'],
+    ['/videos', 'الفيديو', '▶'], ['/news', 'مدونة الأخبار', '📰'], ['/games', 'ألعاب', '🎮'], ['/events', 'الأحداث', '🎭'],
+    ['/tools/weather', 'الطقس', '☀️'], ['/tools/currencies', 'أسعار العملات', '💱'], ['/tools/calc', 'الحاسبة', '🧮'],
   ];
   const INFO = [['/about', 'عن بردي'], ['/contact', 'تواصل معنا'], ['/privacy', 'سياسة الخصوصية'], ['/terms', 'شروط الاستخدام'], ['/help', 'المساعدة والأسئلة الشائعة'], ['/sitemap', 'خريطة الموقع']];
   const STREAM = 'https://stream.radiojar.com/8s5u5tpdtwzuv';
@@ -130,7 +130,7 @@
     });
   }
   function openPopout() {
-    const w = open('/radio.html', 'bardy-radio', 'width=340,height=260,menubar=no,toolbar=no,location=no');
+    const w = open('/radio', 'bardy-radio', 'width=340,height=260,menubar=no,toolbar=no,location=no');
     if (!w) { toast('المتصفح منع النافذة المنفصلة — اسمح بالنوافذ المنبثقة'); return; }
     if (playing()) { audio.pause(); }
     popupOpen = true; syncRadio(); setStatus('جارٍ التشغيل في النافذة المنفصلة…');

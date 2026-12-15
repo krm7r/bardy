@@ -77,7 +77,7 @@ export async function onRequest({ request }) {
   <script type="application/ld+json">${articleJson}</script>
 </head>
 <body>
-  <header class="article-header"><a class="article-brand" href="/" aria-label="العودة إلى الرئيسية"><img src="/assets/bardy-logo.webp" alt="بردي"></a><a class="article-back" href="/news.html">كل الأخبار</a></header>
+  <header class="article-header"><a class="article-brand" href="/" aria-label="العودة إلى الرئيسية"><img src="/assets/bardy-logo.webp" alt="بردي"></a><a class="article-back" href="/news">كل الأخبار</a></header>
   <main class="article-page" id="articleApp"><div class="article-loading">جارٍ تجهيز الخبر…</div></main>
   <footer><span>بردي — محرك البحث المصري</span><span><a href="/">العودة إلى البحث</a> · <a href="/privacy">الخصوصية</a> · <a href="/terms">الشروط</a> · <a href="/contact">التواصل</a></span></footer>
   <script src="/assets/bardy-article.js?v=article-news-share-v1"></script>

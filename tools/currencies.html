@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#b8862b" /><link rel="manifest" href="/manifest.webmanifest" /><link rel="icon" href="/assets/favicon.png" type="image/png" />
+  <title>بكام النهارده؟ — أسعار العملات | بردي</title>
+  <meta name="description" content="تابع أسعار العملات مقابل الجنيه المصري وحوّل العملات فوراً من بيانات البنك المركزي المصري عبر بردي." />
+  <link rel="canonical" href="https://bardy.pages.dev/tools/currencies" />
+  <link rel="stylesheet" href="/assets/bardy-apps.css?v=apps-2" /><link rel="stylesheet" href="/assets/bardy-shell.css?v=shell-5" /><link rel="stylesheet" href="/assets/bardy-ui.css?v=ui-3" />
+  <style>
+    .cur-wrap{max-width:1100px}
+    .cur-hero{position:relative;overflow:hidden;border-radius:26px;padding:26px;margin-bottom:20px;color:#fffdf5;background:linear-gradient(135deg,#0b3d2e 0%,#11513d 60%,#2b2412 100%);border:1px solid rgba(232,184,74,.28);box-shadow:0 18px 40px rgba(11,61,46,.18)}
+    .cur-kicker{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;background:rgba(232,184,74,.16);border:1px solid rgba(232,184,74,.32);color:#ffe49c;font-size:12px;font-weight:700;margin-bottom:10px}
+    .cur-hero h1{margin:0 0 6px;font-size:clamp(24px,3.6vw,34px);color:#fff}
+    .cur-hero p{margin:0;color:rgba(255,253,245,.86);font-size:14.5px;line-height:1.7}
+    .cur-meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;font-size:12.5px;color:#ffe49c}
+
+    .cur-grid{display:grid;grid-template-columns:1.1fr 1.2fr;gap:18px;margin-bottom:18px}
+    .cur-card{border-radius:22px;padding:22px;background:#fffdf6;border:1px solid #eadfbf;box-shadow:0 10px 26px rgba(38,28,12,.07)}
+    .cur-card h2{margin:0 0 14px;font-size:18px;color:#2b210d;display:flex;align-items:center;justify-content:space-between;gap:8px}
+
+    .conv-box{display:flex;flex-direction:column;gap:12px}
+    .conv-row{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:12px 14px;border-radius:16px;background:#f8f3e4;border:1px solid #e2d4ad}
+    .conv-row input{border:0;background:transparent;font:800 22px Tahoma,Arial,sans-serif;color:#0b3d2e;width:100%;outline:none;min-width:0}
+    .conv-row select{padding:8px 12px;border-radius:12px;border:1px solid #d7c796;background:#fff;font:700 14px Tahoma,Arial,sans-serif;color:#2b210d;cursor:pointer}
+    .conv-mid{display:flex;align-items:center;justify-content:space-between;gap:10px}
+    .conv-swap{width:42px;height:42px;border-radius:50%;border:1px solid #d7c796;background:#fff;color:#087f5b;font-size:18px;font-weight:800;cursor:pointer;display:grid;place-items:center;transition:transform .15s ease,background .15s ease}
+    .conv-swap:hover{background:#e7f5ef;transform:rotate(180deg)}
+    .conv-presets{display:flex;flex-wrap:wrap;gap:6px}
+    .conv-preset{padding:5px 11px;border-radius:999px;border:1px solid #d7c796;background:#fff;color:#5d4616;font:700 12px Tahoma,Arial,sans-serif;cursor:pointer}
+    .conv-preset:hover{background:#f7f0dc;border-color:#b8862b}
+    .conv-rate-note{font-size:13px;color:#087f5b;font-weight:700}
+
+    .feat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    .feat-item{padding:14px;border-radius:16px;background:#f8f3e4;border:1px solid #eadfbf;cursor:pointer;transition:transform .15s ease,border-color .15s ease}
+    .feat-item:hover{transform:translateY(-2px);border-color:#b8862b}
+    .feat-top{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px;font-size:13px;color:#5d4616;font-weight:700}
+    .feat-val{font-size:20px;font-weight:800;color:#0b3d2e}
+    .feat-sub{font-size:11.5px;color:#68736e;margin-top:2px}
+
+    .table-tools{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+    .table-tools input{padding:9px 14px;border-radius:12px;border:1px solid #d7c796;background:#fff;font:600 13.5px Tahoma,Arial,sans-serif;min-width:210px}
+    .rates-table{width:100%;border-collapse:collapse;font-size:14px}
+    .rates-table th{text-align:right;padding:10px 12px;border-bottom:2px solid #eadfbf;color:#5d4616;font-size:12.5px}
+    .rates-table td{padding:11px 12px;border-bottom:1px solid #f1ead4;color:#2b210d}
+    .rates-table tr:hover td{background:#faf6e8}
+    .cur-badge{display:inline-block;padding:3px 9px;border-radius:999px;background:#e7f5ef;color:#087f5b;font-size:12px;font-weight:700}
+
+    @media(max-width:860px){.cur-grid{grid-template-columns:1fr}}
+    @media(max-width:480px){.feat-grid{grid-template-columns:1fr}}
+  
+    .zigzag{height:12px;border-radius:0 0 22px 22px;margin:-10px 0 20px;background:linear-gradient(135deg,#c9a227 25%,transparent 25%) -7px 0,linear-gradient(225deg,#c9a227 25%,transparent 25%) -7px 0,linear-gradient(315deg,#c9a227 25%,transparent 25%),linear-gradient(45deg,#c9a227 25%,transparent 25%);background-size:14px 14px;background-color:#062a21}
+    .cur-hero{margin-bottom:0;border-radius:26px 26px 0 0}
+
+  </style>
+</head>
+<body data-app="currencies">
+  <header class="top">
+    <button class="mobile-menu-button" type="button" data-menu-open aria-label="فتح قائمة بردي">☰</button>
+    <a href="/" class="top-brand"><img class="logo-image" src="/assets/bardy-logo.webp" alt="بردي"></a>
+    <span>أدوات بردي</span>
+  </header>
+
+  <main class="app-page cur-wrap">
+    <section class="cur-hero">
+      <span class="cur-kicker">💱 بكام النهارده؟ · بيانات البنك المركزي المصري</span>
+      <h1>أسعار العملات مقابل الجنيه المصري</h1>
+      <p>حوّل بين العملات فوراً وقارن أسعار الصرف الرسمية المباشرة من مصدر الموقع المعتمد.</p>
+      <div class="cur-meta">
+        <span id="cur-source">المصدر: البنك المركزي المصري</span>
+        <span id="cur-date">جاري التحديث...</span>
+      </div>
+    </section>
+    <div class="zigzag" aria-hidden="true"></div>
+
+    <section class="cur-grid">
+      <article class="cur-card">
+        <h2>محوّل العملات <span class="cur-badge">فوري</span></h2>
+        <div class="conv-box">
+          <div class="conv-row">
+            <input id="conv-amount" type="number" value="100" min="0" step="any" aria-label="المبلغ" />
+            <select id="conv-from" aria-label="من عملة">
+              <option value="USD" selected>🇺🇸 دولار USD</option>
+              <option value="EUR">🇪🇺 يورو EUR</option>
+              <option value="GBP">🇬🇧 إسترليني GBP</option>
+              <option value="SAR">🇸🇦 ريال سعودي SAR</option>
+              <option value="AED">🇦🇪 درهم إماراتي AED</option>
+              <option value="KWD">🇰🇼 دينار كويتي KWD</option>
+              <option value="EGP">🇪🇬 جنيه مصري EGP</option>
+            </select>
+          </div>
+          <div class="conv-mid">
+            <button id="conv-swap" class="conv-swap" type="button" title="تبديل العملتين">⇄</button>
+            <div class="conv-presets">
+              <button class="conv-preset" type="button" data-amt="100">100</button>
+              <button class="conv-preset" type="button" data-amt="500">500</button>
+              <button class="conv-preset" type="button" data-amt="1000">1000</button>
+              <button class="conv-preset" type="button" data-amt="5000">5000</button>
+            </div>
+          </div>
+          <div class="conv-row">
+            <input id="conv-result" type="text" readonly aria-label="النتيجة" value="—" />
+            <select id="conv-to" aria-label="إلى عملة">
+              <option value="EGP" selected>🇪🇬 جنيه مصري EGP</option>
+              <option value="USD">🇺🇸 دولار USD</option>
+              <option value="EUR">🇪🇺 يورو EUR</option>
+              <option value="GBP">🇬🇧 إسترليني GBP</option>
+              <option value="SAR">🇸🇦 ريال سعودي SAR</option>
+              <option value="AED">🇦🇪 درهم إماراتي AED</option>
+              <option value="KWD">🇰🇼 دينار كويتي KWD</option>
+            </select>
+          </div>
+          <div class="conv-rate-note" id="conv-note">جاري تحميل سعر الصرف...</div>
+        </div>
+      </article>
+
+      <article class="cur-card">
+        <h2>أبرز العملات مقابل الجنيه <span class="cur-badge">اضغط للتحويل</span></h2>
+        <div class="feat-grid" id="feat-grid">
+          <div class="empty-state" style="grid-column:span 2">جاري تحميل الأسعار…</div>
+        </div>
+      </article>
+    </section>
+
+    <section class="cur-card">
+      <div class="table-tools">
+        <h2 style="margin:0">جدول أسعار الصرف</h2>
+        <input id="rates-filter" type="search" placeholder="ابحث باسم العملة أو الرمز..." aria-label="بحث في العملات" />
+      </div>
+      <div style="overflow-x:auto">
+        <table class="rates-table">
+          <thead>
+            <tr>
+              <th>العملة</th>
+              <th>الرمز</th>
+              <th>السعر مقابل الجنيه (EGP)</th>
+              <th>تاريخ التحديث</th>
+            </tr>
+          </thead>
+          <tbody id="rates-tbody">
+            <tr><td colspan="4" style="text-align:center;color:#68736e">جاري التحميل…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>بردي — أسعار واضحة من مصادرها</span>
+    <span><a href="/">الرئيسية</a> · <a href="/tools/weather">الطقس</a> · <a href="/tools/calc">الحاسبة</a> · <a href="/games">الألعاب</a> · <a href="/about">عن بردي</a></span>
+  </footer>
+
+  <script>
+  (function(){
+    const META = {
+      USD:{name:'الدولار الأمريكي',flag:'🇺🇸'},
+      EUR:{name:'اليورو الأوروبي',flag:'🇪🇺'},
+      GBP:{name:'الجنيه الإسترليني',flag:'🇬🇧'},
+      SAR:{name:'الريال السعودي',flag:'🇸🇦'},
+      AED:{name:'الدرهم الإماراتي',flag:'🇦🇪'},
+      KWD:{name:'الدينار الكويتي',flag:'🇰🇼'},
+      QAR:{name:'الريال القطري',flag:'🇶🇦'},
+      EGP:{name:'الجنيه المصري',flag:'🇪🇬'}
+    };
+    const CODES = ['USD','EUR','GBP','SAR','AED','KWD','QAR'];
+    const egpRates = { EGP: 1 };
+    let lastDate = '';
+
+    const amtEl = document.getElementById('conv-amount');
+    const fromEl = document.getElementById('conv-from');
+    const toEl = document.getElementById('conv-to');
+    const resEl = document.getElementById('conv-result');
+    const noteEl = document.getElementById('conv-note');
+    const featEl = document.getElementById('feat-grid');
+    const tbodyEl = document.getElementById('rates-tbody');
+    const filterEl = document.getElementById('rates-filter');
+    const dateEl = document.getElementById('cur-date');
+
+    const fmt = (n, d=2) => Number.isFinite(n) ? n.toLocaleString('ar-EG', {minimumFractionDigits:d, maximumFractionDigits:d}) : '—';
+
+    function convert() {
+      const a = parseFloat(amtEl.value) || 0;
+      const f = fromEl.value, t = toEl.value;
+      if (!egpRates[f] || !egpRates[t]) { resEl.value = '—'; return; }
+      const rate = egpRates[f] / egpRates[t];
+      resEl.value = fmt(a * rate, 2) + ' ' + t;
+      noteEl.textContent = `1 ${f} = ${fmt(rate, 4)} ${t}`;
+    }
+
+    function renderAll() {
+      const featCodes = ['USD','EUR','GBP','SAR','AED','KWD'].filter(c => egpRates[c]);
+      featEl.innerHTML = featCodes.map(c => {
+        const m = META[c] || {name:c, flag:'💱'};
+        return `<div class="feat-item" data-pick="${c}">
+          <div class="feat-top"><span>${m.flag} ${m.name}</span><span>${c}</span></div>
+          <div class="feat-val" dir="ltr">${fmt(egpRates[c], 2)} <small style="font-size:12px">ج.م</small></div>
+          <div class="feat-sub">اضغط للتحويل من ${c}</div>
+        </div>`;
+      }).join('') || '<div class="empty-state" style="grid-column:span 2">تعذر تحميل الأسعار.</div>';
+
+      featEl.querySelectorAll('[data-pick]').forEach(el => {
+        el.addEventListener('click', () => {
+          fromEl.value = el.dataset.pick;
+          toEl.value = 'EGP';
+          convert();
+        });
+      });
+
+      renderTable();
+      convert();
+    }
+
+    function renderTable() {
+      const q = (filterEl.value || '').trim().toLowerCase();
+      const rows = CODES.filter(c => egpRates[c]).filter(c => {
+        const m = META[c] || {name:c};
+        return !q || c.toLowerCase().includes(q) || m.name.includes(q);
+      }).map(c => {
+        const m = META[c] || {name:c, flag:'💱'};
+        return `<tr>
+          <td>${m.flag} ${m.name}</td>
+          <td><span class="cur-badge">${c}</span></td>
+          <td dir="ltr"><strong>${fmt(egpRates[c], 4)}</strong></td>
+          <td>${lastDate || 'اليوم'}</td>
+        </tr>`;
+      }).join('');
+      tbodyEl.innerHTML = rows || '<tr><td colspan="4" style="text-align:center;color:#68736e">لا توجد نتائج مطابقة.</td></tr>';
+    }
+
+    async function loadRates() {
+      try {
+        const res = await fetch('/app/currencies?base=EGP&quotes=' + CODES.join(','), { headers: { Accept: 'application/json' } });
+        if (!res.ok) throw new Error('تعذر جلب أسعار العملات');
+        const json = await res.json();
+        (json.data || []).forEach(item => {
+          if (item.quote && item.rate) {
+            egpRates[item.quote] = 1 / Number(item.rate);
+            if (!lastDate && item.date) lastDate = item.date;
+          }
+        });
+        try {
+          localStorage.setItem('bardy:currencies:last', JSON.stringify({ egpRates, lastDate, savedAt: Date.now() }));
+        } catch {}
+        dateEl.textContent = 'آخر تحديث: ' + (lastDate || 'اليوم');
+        renderAll();
+      } catch (err) {
+        try {
+          const raw = localStorage.getItem('bardy:currencies:last');
+          if (raw) {
+            const saved = JSON.parse(raw);
+            Object.assign(egpRates, saved.egpRates || {});
+            lastDate = saved.lastDate || '';
+            dateEl.textContent = 'آخر بيانات محفوظة (أوفلاين): ' + (lastDate || 'سابقاً');
+            renderAll();
+            return;
+          }
+        } catch {}
+        dateEl.textContent = err.message || 'تعذر تحديث الأسعار';
+      }
+    }
+
+    amtEl.addEventListener('input', convert);
+    fromEl.addEventListener('change', convert);
+    toEl.addEventListener('change', convert);
+    filterEl.addEventListener('input', renderTable);
+    document.getElementById('conv-swap').addEventListener('click', () => {
+      const tmp = fromEl.value;
+      fromEl.value = toEl.value;
+      toEl.value = tmp;
+      convert();
+    });
+    document.querySelectorAll('.conv-preset').forEach(b => {
+      b.addEventListener('click', () => { amtEl.value = b.dataset.amt; convert(); });
+    });
+
+    loadRates();
+  })();
+  </script>
+  <script src="/assets/bardy-shell.js?v=shell-5"></script>
+</body>
+</html>

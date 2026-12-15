@@ -310,3 +310,12 @@ button, .search-tab, .home-news-filter, .drawer-link { min-height: 44px; }
 @keyframes skShimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
 @media(max-width:560px){.ev-panel{padding:20px 16px 8px;border-radius:20px}.ev-panel .event-card{grid-template-columns:50px 1fr;gap:12px}.event-date strong{font-size:21px}.event-head h3{font-size:15.5px}.ev-seg button{padding:0 13px}}
 @media(prefers-reduced-motion:reduce){.sk{animation:none}.ev-seg button{transition:none}}
+
+/* Bardy UI fixes: image grid overflow, section heading contrast, event text wrapping, quick daily chips */
+.image-grid-media{overflow:hidden}
+.section-heading{padding:8px 14px;border-radius:12px;background:rgba(255,253,247,.84);backdrop-filter:blur(6px)}
+.event-date strong.is-text{font-size:12px;line-height:1.45;overflow-wrap:anywhere}
+.web-daily-card{padding:28px 20px}
+.web-quick-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:12px}
+.web-quick-chip{display:inline-flex;align-items:center;padding:8px 14px;border:1px solid #d7d1c2;border-radius:999px;background:#fff;color:#087f5b;font-size:13px;font-weight:600;transition:background .15s ease,border-color .15s ease}
+.web-quick-chip:hover{background:#f3f7ef;border-color:#087f5b}
