@@ -6,7 +6,7 @@
   <title>بكام النهارده؟ — أسعار العملات | بردي</title>
   <meta name="description" content="تابع أسعار العملات مقابل الجنيه المصري وحوّل العملات فوراً من بيانات البنك المركزي المصري عبر بردي." />
   <link rel="canonical" href="https://bardy.pages.dev/tools/currencies" />
-  <link rel="stylesheet" href="/assets/bardy-apps.css?v=apps-2" /><link rel="stylesheet" href="/assets/bardy-shell.css?v=shell-5" /><link rel="stylesheet" href="/assets/bardy-ui.css?v=ui-3" />
+  <link rel="stylesheet" href="/assets/bardy-apps.css?v=fix-2" /><link rel="stylesheet" href="/assets/bardy-shell.css?v=fix-2" /><link rel="stylesheet" href="/assets/bardy-ui.css?v=ui-4" />
   <style>
     .cur-wrap{max-width:1100px}
     .cur-hero{position:relative;overflow:hidden;border-radius:26px;padding:26px;margin-bottom:20px;color:#fffdf5;background:linear-gradient(135deg,#0b3d2e 0%,#11513d 60%,#2b2412 100%);border:1px solid rgba(232,184,74,.28);box-shadow:0 18px 40px rgba(11,61,46,.18)}
@@ -22,6 +22,9 @@
     .conv-box{display:flex;flex-direction:column;gap:12px}
     .conv-row{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:12px 14px;border-radius:16px;background:#f8f3e4;border:1px solid #e2d4ad}
     .conv-row input{border:0;background:transparent;font:800 22px Tahoma,Arial,sans-serif;color:#0b3d2e;width:100%;outline:none;min-width:0}
+    #conv-result{direction:ltr;text-align:right}
+    #conv-note{direction:ltr}
+    @media(max-width:420px){.conv-row{grid-template-columns:minmax(0,1fr)}.conv-row select{width:100%}}
     .conv-row select{padding:8px 12px;border-radius:12px;border:1px solid #d7c796;background:#fff;font:700 14px Tahoma,Arial,sans-serif;color:#2b210d;cursor:pointer}
     .conv-mid{display:flex;align-items:center;justify-content:space-between;gap:10px}
     .conv-swap{width:42px;height:42px;border-radius:50%;border:1px solid #d7c796;background:#fff;color:#087f5b;font-size:18px;font-weight:800;cursor:pointer;display:grid;place-items:center;transition:transform .15s ease,background .15s ease}
@@ -176,7 +179,7 @@
     const filterEl = document.getElementById('rates-filter');
     const dateEl = document.getElementById('cur-date');
 
-    const fmt = (n, d=2) => Number.isFinite(n) ? n.toLocaleString('ar-EG', {minimumFractionDigits:d, maximumFractionDigits:d}) : '—';
+    const fmt = (n, d=2) => Number.isFinite(n) ? n.toLocaleString('en-US', {minimumFractionDigits:d, maximumFractionDigits:d}) : '—';
 
     function convert() {
       const a = parseFloat(amtEl.value) || 0;
@@ -276,6 +279,6 @@
     loadRates();
   })();
   </script>
-  <script src="/assets/bardy-shell.js?v=shell-5"></script>
+  <script src="/assets/bardy-shell.js?v=fix-2"></script>
 </body>
 </html>

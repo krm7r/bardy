@@ -8,7 +8,7 @@
     return data;
   });
   const status = (node, text, kind = '') => { if (!node) return; node.textContent = text; node.className = `app-status ${kind}`; };
-  const formatNumber = value => Number.isFinite(Number(value)) ? Number(value).toLocaleString('ar-EG', { maximumFractionDigits: 2 }) : '—';
+  const formatNumber = value => Number.isFinite(Number(value)) ? Number(value).toLocaleString('en-US', { maximumFractionDigits: 2 }) : '—';
   const formatDate = value => { try { return new Intl.DateTimeFormat('ar-EG', { weekday:'short', day:'numeric', month:'short' }).format(new Date(value)); } catch { return value || '—'; } };
   const formatTime = value => { try { return new Intl.DateTimeFormat('ar-EG', { hour:'numeric', minute:'2-digit' }).format(new Date(value)); } catch { return value || '—'; } };
   const weatherIcon = code => ({ clearsky_day:'☀️', clearsky_night:'🌙', fair_day:'🌤️', fair_night:'🌙', partlycloudy_day:'⛅', partlycloudy_night:'☁️', cloudy:'☁️', lightrain:'🌦️', rain:'🌧️', heavyrain:'🌧️', lightsnow:'🌨️', snow:'❄️', fog:'🌫️' }[code] || '🌤️');
@@ -48,26 +48,126 @@
   }
 
   function initCalculator() {
-    const expression = $('#calc-expression'), result = $('#calc-result'), history = $('#calc-history'), state = $('#calc-status');
+    const expression = $('#calc-expression'), result = $('#calc-result'), history = $('#calc-history'), state = $('#calc-status'), clearHistBtn = $('#calc-clear-history');
     let value = '';
+    let justCalculated = false;
     let records = [];
     try { records = JSON.parse(localStorage.getItem('bardy:calc-history:v1') || '[]'); } catch {}
-    const renderHistory = () => { history.innerHTML = records.length ? records.slice(0, 8).map(item => `<div class="history-item"><span>${esc(item.expression)}</span><strong>= ${esc(item.result)}</strong></div>`).join('') : '<div class="empty-state">ستظهر العمليات الأخيرة هنا.</div>'; };
-    const render = () => { expression.textContent = value || '0'; result.textContent = value ? '…' : '0'; };
+
+    const formatExpr = s => (s || '0').replace(/\*/g, '×').replace(/\//g, '÷');
+
+    const evalMath = raw => {
+      if (!raw) return null;
+      if (!/^[0-9+\-*/().%\s]+$/.test(raw)) throw new Error('استخدم أرقامًا وعلامات حساب فقط');
+      // Convert percentage expressions: A + B% -> A + (A * B / 100), standalone B% -> (B / 100)
+      let expr = raw.replace(/(\d+(?:\.\d+)?)\s*([+\-])\s*(\d+(?:\.\d+)?)%/g, (_, a, op, b) => `${a}${op}(${a}*${b}/100)`);
+      expr = expr.replace(/(\d+(?:\.\d+)?)%/g, '($1/100)');
+      const answer = Function(`"use strict"; return (${expr})`)();
+      if (!Number.isFinite(answer)) throw new Error('تعذر حساب العملية');
+      return String(Number(answer.toFixed(10)));
+    };
+
+    const renderHistory = () => {
+      history.innerHTML = records.length
+        ? records.slice(0, 8).map((item, idx) => `<button type="button" class="history-item" data-hist-idx="${idx}" style="width:100%;text-align:right;cursor:pointer"><span>${esc(formatExpr(item.expression))}</span><strong dir="ltr">= ${esc(item.result)}</strong></button>`).join('')
+        : '<div class="empty-state">ستظهر العمليات الأخيرة هنا.</div>';
+      history.querySelectorAll('[data-hist-idx]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const item = records[Number(btn.dataset.histIdx)];
+          if (!item) return;
+          value = String(item.result);
+          justCalculated = true;
+          expression.textContent = formatExpr(item.expression);
+          result.textContent = item.result;
+          status(state, 'تم استدعاء النتيجة');
+        });
+      });
+    };
+
+    const render = () => {
+      expression.textContent = formatExpr(value);
+      if (!value) { result.textContent = '0'; return; }
+      try {
+        const preview = evalMath(value);
+        result.textContent = preview !== null ? preview : '…';
+      } catch {
+        result.textContent = '…';
+      }
+    };
+
     const calculate = () => {
       if (!value) return;
       try {
-        if (!/^[0-9+\-*/().%\s]+$/.test(value)) throw new Error('استخدم أرقامًا وعلامات حساب فقط');
-        const answer = Function(`"use strict"; return (${value})`)();
-        if (!Number.isFinite(answer)) throw new Error('تعذر حساب العملية');
-        const item = { expression: value, result: String(Number(answer.toFixed(10))) };
+        const answerStr = evalMath(value);
+        if (answerStr === null) return;
+        const item = { expression: value, result: answerStr };
         records = [item, ...records.filter(old => old.expression !== item.expression)].slice(0, 8);
         localStorage.setItem('bardy:calc-history:v1', JSON.stringify(records));
-        value = item.result; result.textContent = item.result; expression.textContent = item.expression; renderHistory(); status(state, 'تم الحساب');
-      } catch (error) { status(state, error.message, 'error'); }
+        expression.textContent = formatExpr(item.expression);
+        value = item.result;
+        justCalculated = true;
+        result.textContent = item.result;
+        renderHistory();
+        status(state, 'تم الحساب');
+      } catch (error) {
+        status(state, error.message, 'error');
+      }
     };
-    document.querySelectorAll('[data-key]').forEach(button => button.addEventListener('click', () => { const key = button.dataset.key; if (key === 'clear') value = ''; else if (key === 'back') value = value.slice(0, -1); else if (key === '=') return calculate(); else value += key; render(); }));
-    document.addEventListener('keydown', event => { if (page !== 'calc') return; if (/^[0-9+\-*/().%]$/.test(event.key)) { value += event.key; render(); } if (event.key === 'Enter') calculate(); if (event.key === 'Backspace') { value = value.slice(0, -1); render(); } if (event.key === 'Escape') { value = ''; render(); } });
+
+    const applyKey = key => {
+      if (key === 'clear') { value = ''; justCalculated = false; status(state, ''); return render(); }
+      if (key === 'back') { value = value.slice(0, -1); justCalculated = false; return render(); }
+      if (key === '=') return calculate();
+      if (key === 'neg') {
+        if (!value) return;
+        const m = value.match(/(.*?)(-?\d+(?:\.\d+)?)$/);
+        if (m) {
+          const num = m[2].startsWith('-') ? m[2].slice(1) : '-' + m[2];
+          value = m[1] + num;
+          justCalculated = false;
+          render();
+        }
+        return;
+      }
+      if (/^[0-9.]$/.test(key)) {
+        if (justCalculated) { value = key === '.' ? '0.' : key; justCalculated = false; }
+        else {
+          const lastNum = value.split(/[+\-*/()]/).pop() || '';
+          if (key === '.' && lastNum.includes('.')) return;
+          value += key;
+        }
+        return render();
+      }
+      if (/^[+\-*/%]$/.test(key)) {
+        justCalculated = false;
+        if (!value && key !== '-') return;
+        if (/[+\-*/]$/.test(value) && key !== '%') value = value.slice(0, -1) + key;
+        else value += key;
+        return render();
+      }
+      if (key === '(' || key === ')') {
+        justCalculated = false;
+        value += key;
+        return render();
+      }
+    };
+
+    document.querySelectorAll('[data-key]').forEach(button => button.addEventListener('click', () => applyKey(button.dataset.key)));
+    if (clearHistBtn) {
+      clearHistBtn.addEventListener('click', () => {
+        records = [];
+        try { localStorage.removeItem('bardy:calc-history:v1'); } catch {}
+        renderHistory();
+        status(state, 'تم مسح السجل');
+      });
+    }
+    document.addEventListener('keydown', event => {
+      if (page !== 'calc') return;
+      if (/^[0-9+\-*/().%]$/.test(event.key)) { event.preventDefault(); applyKey(event.key); }
+      else if (event.key === 'Enter' || event.key === '=') { event.preventDefault(); applyKey('='); }
+      else if (event.key === 'Backspace') { event.preventDefault(); applyKey('back'); }
+      else if (event.key === 'Escape') { event.preventDefault(); applyKey('clear'); }
+    });
     render(); renderHistory();
   }
 

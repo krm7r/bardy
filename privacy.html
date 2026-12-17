@@ -7,10 +7,10 @@
   <link rel="manifest" href="/manifest.webmanifest" />
   <link rel="icon" href="/assets/favicon.png" sizes="64x64" type="image/png" />
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
-  <link rel="stylesheet" href="/assets/bardy-content.css?v=1" />
+  <link rel="stylesheet" href="/assets/bardy-content.css?v=fix-2" />
   <title>سياسة الخصوصية | بردي</title>
-  <link rel="stylesheet" href="/assets/bardy-shell.css?v=shell-5" />
-  <link rel="stylesheet" href="/assets/bardy-ui.css?v=ui-3" />
+  <link rel="stylesheet" href="/assets/bardy-shell.css?v=fix-2" />
+  <link rel="stylesheet" href="/assets/bardy-ui.css?v=ui-4" />
   <meta name="description" content="تعرّف على كيفية معالجة عبارة البحث، والتخزين المحلي للألعاب والأدوات داخل المتصفح، وتحديد الموقع التقريبي في أداة الطقس، وسجلات مزودي الخدمة." />
   <meta name="robots" content="index,follow" />
   <link rel="canonical" href="https://bardy.pages.dev/privacy" />
@@ -40,16 +40,16 @@
   <main>
     <section class="page-hero" aria-labelledby="page-title"><p class="eyebrow">بردي — محرك البحث المصري</p><h1 id="page-title">سياسة الخصوصية</h1><p class="lead">نحترم خصوصيتك. لا يحتاج استخدام البحث أو الألعاب أو الأدوات إلى إنشاء حساب، ولا نستخدم أدوات تتبع إعلانية في واجهة الموقع الحالية.</p></section>
     <section class="content-card">
-      <p><strong>آخر تحديث:</strong> 15 ديسمبر 2026</p>
+      <p><strong>آخر تحديث:</strong> 16 ديسمبر 2026</p>
       <h2>ما الذي يحدث عند البحث؟</h2>
       <p>عند إرسال استعلام، يمر نص البحث عبر وسيط الخدمة إلى مزود نتائج البحث حتى يتمكن من معالجة الطلب وإرجاع النتائج. لذلك لا يمكن تقديم البحث من دون إرسال عبارة البحث إلى هذه الخدمات. لا نستخدمها في الموقع لإنشاء ملف شخصي أو استهدافك بإعلانات.</p>
       <h2>تحديد الموقع الجغرافي في أداة الطقس</h2>
-      <p>عندما تختار ميزة تحديد موقعك تلقائياً في أداة الطقس («عين رع»)، يطلب المتصفح أولاً إذنك الصريح للوصول إلى الموقع الجغرافي عبر واجهة المتصفح (Geolocation API). إذا تعذّر ذلك أو لم تتوفر خدمة تحديد الموقع في المتصفح، تعتمد الأداة على خدمة خارجية (<code>get.geojs.io</code>) لتقدير المدينة والمحافظة تقريبياً من عنوان الاتصال (IP)، ثم تُرسل الإحداثيات فقط إلى خدمات الطقس والبحث عن المدن (<code>api.open-meteo.com</code> و<code>geocoding-api.open-meteo.com</code>) لجلب حالة الجو. لا يحفظ بردي موقعك الجغرافي على خوادمه، ويمكنك دائماً اختيار محافظتك يدوياً من القائمة.</p>
+      <p>عندما تختار ميزة تحديد موقعك تلقائياً في أداة الطقس («طقس بردي»)، يطلب المتصفح أولاً إذنك الصريح للوصول إلى الموقع الجغرافي عبر واجهة المتصفح (Geolocation API). إذا تعذّر ذلك أو لم تتوفر خدمة تحديد الموقع في المتصفح، تعتمد الأداة على خدمة خارجية (<code>get.geojs.io</code>) لتقدير المدينة والمحافظة تقريبياً من عنوان الاتصال (IP)، ثم تُرسل الإحداثيات فقط إلى خدمات الطقس والبحث عن المدن (<code>api.open-meteo.com</code> و<code>geocoding-api.open-meteo.com</code>) لجلب حالة الجو. لا يحفظ بردي موقعك الجغرافي على خوادمه، ويمكنك دائماً اختيار محافظتك يدوياً من القائمة.</p>
       <h2>التخزين في متصفحك (localStorage و sessionStorage و Cache)</h2>
       <p>يستخدم بردي التخزين المحلي داخل جهازك فقط لتحسين السرعة وتوفير العمل دون إنترنت، ويشمل ذلك:</p>
       <ul>
         <li><strong>مساحة الجلسة (sessionStorage):</strong> حفظ مؤقت لنتائج البحث والأخبار خلال الجلسة الحالية.</li>
-        <li><strong>التخزين المحلي (localStorage):</strong> حفظ تفضيلاتك (مثل تبويب البحث، حالة الإذاعة، وتبديل الخلفية)، وتقدمك وأعلى النتائج في صالة الألعاب، وآخر قراءات الطقس وأسعار العملات لعرضها عند انقطاع الإنترنت بدلاً من شاشة فارغة.</li>
+        <li><strong>التخزين المحلي (localStorage):</strong> حفظ تفضيلاتك (مثل تبويب البحث، المظهر الليلي/النهاري، البحث الآمن، تخصيص الصفحة الرئيسية، حالة الإذاعة، وتبديل الخلفية)، وسجل الحاسبة، وآخر ما لعبت وأعلى النتائج في صالة الألعاب ولعبة 404، وآخر قراءات الطقس وأسعار العملات لعرضها عند انقطاع الإنترنت بدلاً من شاشة فارغة.</li>
         <li><strong>ذاكرة المتصفح (Cache API / Service Worker):</strong> حفظ ملفات الواجهة الأساسية، بالإضافة إلى الألعاب التي تختار تحميلها يدوياً عبر زر «حفظ أوفلاين» في صالة الألعاب.</li>
       </ul>
       <p>هذه البيانات تبقى على جهازك فقط ولا تُرسل لحسابات أو خوادم تتبع، ويمكنك مسحها في أي وقت من إعدادات المتصفح.</p>
@@ -62,8 +62,53 @@
       <div class="info-note">لا ينشئ بردي حسابًا للمستخدم ولا يعرض سجل بحث شخصيًا. لكن عبارة البحث تُرسل إلى مزود البحث لمعالجة الطلب، كما قد تستخدم أداة الطقس خدمة <code>get.geojs.io</code> عند طلب تحديد الموقع تلقائياً.</div>
     </section>
   </main>
-  <footer class="site-footer"><span>بردي — محرك البحث المصري</span><nav class="footer-links" aria-label="روابط الموقع"><a href="/about">عن بردي</a><a href="/contact">تواصل</a><a href="/privacy">الخصوصية</a><a href="/terms">الشروط</a><a href="/help">المساعدة</a><a href="/sitemap">خريطة الموقع</a></nav></footer>
+  <footer class="site-footer rich-footer" aria-label="تذييل الموقع">
+    <div class="rf-grid">
+      <div class="rf-brand-col">
+        <a class="rf-brand-logo" href="/"><img src="/assets/bardy-logo.webp" alt="بردي" /><span>بردي</span></a>
+        <p>محرك بحث مصري يجمع البحث الشامل وإجابات AI والأخبار والصور والفيديوهات والألعاب والأدوات اليومية في مكان واحد.</p>
+      </div>
+      <div class="rf-col">
+        <h3>أقسام البحث</h3>
+        <ul class="rf-list">
+          <li><a href="/all">البحث الشامل (الكل)</a></li>
+          <li><a href="/web">بحث الويب</a></li>
+          <li><a href="/ai">إجابات AI</a></li>
+          <li><a href="/images">الصور</a></li>
+          <li><a href="/videos">الفيديوهات</a></li>
+          <li><a href="/news">الأخبار</a></li>
+          <li><a href="/games">صالة الألعاب</a></li>
+          <li><a href="/events">الأحداث</a></li>
+        </ul>
+      </div>
+      <div class="rf-col">
+        <h3>الأدوات والخدمات</h3>
+        <ul class="rf-list">
+          <li><a href="/tools/currencies">أسعار العملات والذهب</a></li>
+          <li><a href="/tools/weather">حالة الطقس</a></li>
+          <li><a href="/tools/calc">الحاسبة</a></li>
+          <li><a href="/radio">إذاعة القرآن الكريم</a></li>
+        </ul>
+      </div>
+      <div class="rf-col">
+        <h3>عن بردي والسياسات</h3>
+        <ul class="rf-list">
+          <li><a href="/about">عن بردي</a></li>
+          <li><a href="/help">المساعدة والأسئلة الشائعة</a></li>
+          <li><a href="/contact">تواصل معنا</a></li>
+          <li><a href="/privacy">سياسة الخصوصية</a></li>
+          <li><a href="/terms">شروط الاستخدام</a></li>
+          <li><a href="/updates">تحديثات الأسبوع</a></li>
+          <li><a href="/sitemap">خريطة الموقع</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="rf-bottom">
+      <span>بردي — محرك البحث المصري · تطوير Karam Vecta</span>
+      <span><a href="/">الرئيسية</a> · <a href="/sitemap">خريطة الموقع</a> · <a href="/contact">تواصل معنا</a></span>
+    </div>
+  </footer>
   <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js', {updateViaCache: 'none'}).catch(() => {});</script>
-  <script src="/assets/bardy-shell.js?v=shell-5"></script>
+  <script src="/assets/bardy-shell.js?v=fix-2"></script>
 </body>
 </html>

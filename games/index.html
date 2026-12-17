@@ -6,10 +6,10 @@
   <title>ألعاب بردي — 10 ألعاب مجانية بدون إنترنت</title>
   <meta name="description" content="العب 10 ألعاب عربية ومصرية مجانية مباشرة في المتصفح: حارس الحارة، عدّاء المحطات، نيون رَن، عالم الياسمين، تحدي الهضاب، الحفرة البلّاعة والمزيد." />
   <link rel="canonical" href="https://bardy.pages.dev/games" />
-  <link rel="stylesheet" href="/assets/bardy-apps.css?v=apps-2" />
-  <link rel="stylesheet" href="/games/games.css?v=g4" />
-  <link rel="stylesheet" href="/assets/bardy-shell.css?v=shell-5" />
-  <link rel="stylesheet" href="/assets/bardy-ui.css?v=ui-3" />
+  <link rel="stylesheet" href="/assets/bardy-apps.css?v=fix-2" />
+  <link rel="stylesheet" href="/games/games.css?v=g5" />
+  <link rel="stylesheet" href="/assets/bardy-shell.css?v=fix-2" />
+  <link rel="stylesheet" href="/assets/bardy-ui.css?v=ui-4" />
 </head>
 <body data-app="games">
   <header class="top">
@@ -20,10 +20,16 @@
 
   <main class="app-page games-portal">
     <section class="portal-hero">
-      <div class="portal-hero-copy">
-        <span class="portal-badge">🎮 <span data-games-count>13</span> لعبة مجانية · تحميل أوفلاين عند الطلب</span>
-        <h1>صالة ألعاب بردي</h1>
-        <p>اختر لعبتك وابدأ فوراً داخل المتصفح — أكشن، جري، سباق، عالم مفتوح، وألغاز سريعة.</p>
+      <div class="portal-hero-top">
+        <div class="portal-hero-copy">
+          <span class="portal-badge">🎮 <span data-games-count>10</span> ألعاب مجانية · تعمل أوفلاين عند الحفظ</span>
+          <h1>صالة ألعاب بردي</h1>
+          <p>اختر لعبتك وابدأ فورًا داخل المتصفح — أكشن، جري، سباق، عالم مفتوح، وألغاز سريعة.</p>
+        </div>
+        <button id="random-game-btn" class="portal-random-btn" type="button" title="اختر لعبة عشوائية وابدأ فورًا">
+          <span aria-hidden="true">🎲</span>
+          <span>لعبة عشوائية</span>
+        </button>
       </div>
       <div class="portal-controls">
         <label class="portal-search">
@@ -31,7 +37,7 @@
           <input id="games-search" type="search" placeholder="ابحث عن لعبة..." autocomplete="off" />
         </label>
         <div class="portal-cats" role="tablist" aria-label="تصنيفات الألعاب">
-          <button class="cat-pill active" type="button" data-cat="all">الكل (<span data-games-count>13</span>)</button>
+          <button class="cat-pill active" type="button" data-cat="all">الكل (<span data-games-count>10</span>)</button>
           <button class="cat-pill" type="button" data-cat="action">أكشن وبقاء</button>
           <button class="cat-pill" type="button" data-cat="runner">جري وسباق</button>
           <button class="cat-pill" type="button" data-cat="3d">عالم 3D</button>
@@ -40,11 +46,20 @@
       </div>
     </section>
 
+    <section id="recent-games" class="recent-games" hidden aria-label="آخر ما لعبت">
+      <div class="recent-games-head">
+        <h2>⏱️ آخر ما لعبت</h2>
+        <button id="clear-recent-games" class="recent-clear-btn" type="button">مسح</button>
+      </div>
+      <div id="recent-games-list" class="recent-games-list"></div>
+    </section>
+
     <section class="arcade-grid" id="arcade-grid" aria-label="قائمة الألعاب">
       <article class="arcade-card" data-cat="action" data-title="حارس الحارة شبشب اكشن">
-        <div class="arcade-thumb">
+        <div class="arcade-thumb" data-play-trigger="/games/play/guard.html" data-name="حارس الحارة" role="button" tabindex="0" aria-label="تشغيل لعبة حارس الحارة">
           <img src="/games/thumbs/guard.webp" alt="لقطة أكشن من لعبة حارس الحارة" loading="lazy" />
           <span class="arcade-cat">أكشن وبقاء</span>
+          <span class="arcade-play-badge" aria-hidden="true">▶</span>
         </div>
         <div class="arcade-body">
           <h2>حارس الحارة</h2>
@@ -57,9 +72,10 @@
       </article>
 
       <article class="arcade-card" data-cat="runner" data-title="نيون رن جري سريع">
-        <div class="arcade-thumb">
+        <div class="arcade-thumb" data-play-trigger="/games/play/neon-run.html" data-name="نيون رَن" role="button" tabindex="0" aria-label="تشغيل لعبة نيون رَن">
           <img src="/games/thumbs/neon-run.webp" alt="لقطة من لعبة نيون رن" loading="lazy" />
           <span class="arcade-cat">جري 3D</span>
+          <span class="arcade-play-badge" aria-hidden="true">▶</span>
         </div>
         <div class="arcade-body">
           <h2>نيون رَن</h2>
@@ -72,9 +88,10 @@
       </article>
 
       <article class="arcade-card" data-cat="runner" data-title="عداء المحطات قطار مترو جري">
-        <div class="arcade-thumb">
+        <div class="arcade-thumb" data-play-trigger="/games/play/metro-rush.html" data-name="عدّاء المحطات" role="button" tabindex="0" aria-label="تشغيل لعبة عدّاء المحطات">
           <img src="/games/thumbs/metro-rush.webp" alt="لقطة من لعبة عدّاء المحطات" loading="lazy" />
           <span class="arcade-cat">جري وسباق</span>
+          <span class="arcade-play-badge" aria-hidden="true">▶</span>
         </div>
         <div class="arcade-body">
           <h2>عدّاء المحطات</h2>
@@ -87,9 +104,10 @@
       </article>
 
       <article class="arcade-card" data-cat="3d" data-title="عالم الياسمين mini open world مفتوح">
-        <div class="arcade-thumb">
+        <div class="arcade-thumb" data-play-trigger="/games/play/mini-world.html" data-name="عالم الياسمين" role="button" tabindex="0" aria-label="تشغيل لعبة عالم الياسمين">
           <img src="/games/thumbs/mini-world.webp" alt="لقطة من لعبة عالم الياسمين" loading="lazy" />
           <span class="arcade-cat">عالم 3D</span>
+          <span class="arcade-play-badge" aria-hidden="true">▶</span>
         </div>
         <div class="arcade-body">
           <h2>عالم الياسمين</h2>
@@ -102,9 +120,10 @@
       </article>
 
       <article class="arcade-card" data-cat="runner" data-title="تحدي الهضاب سباق سيارات جبال">
-        <div class="arcade-thumb">
+        <div class="arcade-thumb" data-play-trigger="/games/play/hill-climb.html" data-name="تحدي الهضاب" role="button" tabindex="0" aria-label="تشغيل لعبة تحدي الهضاب">
           <img src="/games/thumbs/hill-climb.webp" alt="لقطة من لعبة تحدي الهضاب" loading="lazy" />
           <span class="arcade-cat">سباق وفيزياء</span>
+          <span class="arcade-play-badge" aria-hidden="true">▶</span>
         </div>
         <div class="arcade-body">
           <h2>تحدي الهضاب</h2>
@@ -117,9 +136,10 @@
       </article>
 
       <article class="arcade-card" data-cat="3d" data-title="الحفرة البلاعة hole بلع مدينة">
-        <div class="arcade-thumb">
+        <div class="arcade-thumb" data-play-trigger="/games/play/hole-swallow.html" data-name="الحفرة البلّاعة" role="button" tabindex="0" aria-label="تشغيل لعبة الحفرة البلّاعة">
           <img src="/games/thumbs/hole-swallow.webp" alt="لقطة من لعبة الحفرة البلاعة" loading="lazy" />
           <span class="arcade-cat">عالم 3D</span>
+          <span class="arcade-play-badge" aria-hidden="true">▶</span>
         </div>
         <div class="arcade-body">
           <h2>الحفرة البلّاعة</h2>
@@ -132,9 +152,10 @@
       </article>
 
       <article class="arcade-card" data-cat="action" data-title="حصن الاستيكمان stickman دفاع قلعة">
-        <div class="arcade-thumb">
+        <div class="arcade-thumb" data-play-trigger="/games/play/stickman-fort.html" data-name="حصن الاستيكمان" role="button" tabindex="0" aria-label="تشغيل لعبة حصن الاستيكمان">
           <img src="/games/thumbs/stickman-fort.webp" alt="لقطة من لعبة حصن الاستيكمان" loading="lazy" />
           <span class="arcade-cat">دفاع وأكشن</span>
+          <span class="arcade-play-badge" aria-hidden="true">▶</span>
         </div>
         <div class="arcade-body">
           <h2>حصن الاستيكمان</h2>
@@ -147,9 +168,10 @@
       </article>
 
       <article class="arcade-card" data-cat="puzzle" data-title="لعبة البزبوز منصات فخاخ">
-        <div class="arcade-thumb">
+        <div class="arcade-thumb" data-play-trigger="/games/play/bazbooz.html" data-name="لعبة البزبوز" role="button" tabindex="0" aria-label="تشغيل لعبة البزبوز">
           <img src="/games/thumbs/bazbooz.webp" alt="لقطة من لعبة البزبوز" loading="lazy" />
           <span class="arcade-cat">منصات وفخاخ</span>
+          <span class="arcade-play-badge" aria-hidden="true">▶</span>
         </div>
         <div class="arcade-body">
           <h2>لعبة البزبوز</h2>
@@ -162,9 +184,10 @@
       </article>
 
       <article class="arcade-card" data-cat="puzzle" data-title="بطيخة فواكه دمج">
-        <div class="arcade-thumb">
+        <div class="arcade-thumb" data-play-trigger="/games/play/watermelon.html" data-name="بطّيخة!" role="button" tabindex="0" aria-label="تشغيل لعبة بطّيخة!">
           <img src="/games/thumbs/watermelon.webp" alt="لقطة من لعبة بطيخة" loading="lazy" />
           <span class="arcade-cat">ألغاز ودمج</span>
+          <span class="arcade-play-badge" aria-hidden="true">▶</span>
         </div>
         <div class="arcade-body">
           <h2>بطّيخة!</h2>
@@ -177,9 +200,10 @@
       </article>
 
       <article class="arcade-card" data-cat="runner" data-title="على آخر شعرة hairline تفادي">
-        <div class="arcade-thumb">
+        <div class="arcade-thumb" data-play-trigger="/games/play/hairline.html" data-name="على آخر شعرة" role="button" tabindex="0" aria-label="تشغيل لعبة على آخر شعرة">
           <img src="/games/thumbs/hairline.webp" alt="لقطة من لعبة على آخر شعرة" loading="lazy" />
           <span class="arcade-cat">سرعة ورد فعل</span>
+          <span class="arcade-play-badge" aria-hidden="true">▶</span>
         </div>
         <div class="arcade-body">
           <h2>على آخر شعرة</h2>
@@ -190,7 +214,6 @@
           </div>
         </div>
       </article>
-
     </section>
 
     <p id="games-empty" class="games-empty" hidden>لا توجد ألعاب مطابقة لبحثك. جرّب كلمة أخرى أو اختر «الكل».</p>
@@ -209,16 +232,17 @@
       </div>
     </div>
     <div class="game-modal-frame-wrap">
+      <div id="game-modal-loading" class="game-modal-loading" hidden>جاري تحميل اللعبة...</div>
       <iframe id="game-iframe" title="شاشة اللعبة" allowfullscreen allow="autoplay; fullscreen"></iframe>
     </div>
   </div>
 
   <footer>
     <span>بردي — صالة ألعاب عربية خفيفة</span>
-    <span><a href="/">الرئيسية</a> · <a href="/tools/weather">الطقس</a> · <a href="/tools/currencies">العملات</a> · <a href="/tools/calc">الحاسبة</a> · <a href="/about">عن بردي</a></span>
+    <span><a href="/">الرئيسية</a> · <a href="/all">البحث</a> · <a href="/tools/weather">الطقس</a> · <a href="/tools/currencies">العملات</a> · <a href="/about">عن بردي</a></span>
   </footer>
 
-  <script src="/games/games.js?v=g5"></script>
-  <script src="/assets/bardy-shell.js?v=shell-5"></script>
+  <script src="/games/games.js?v=g6"></script>
+  <script src="/assets/bardy-shell.js?v=fix-2"></script>
 </body>
 </html>

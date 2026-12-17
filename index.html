@@ -8,9 +8,10 @@
   <link rel="icon" href="/assets/favicon.png" sizes="64x64" type="image/png" />
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
   <title>بردي — محرك البحث المصري للمواقع والمحتوى</title>
-  <link rel="stylesheet" href="/assets/bardy-home.css?v=events-3" />
-  <link rel="stylesheet" href="/assets/bardy-shell.css?v=shell-5" />
-  <link rel="stylesheet" href="/assets/bardy-ui.css?v=ui-3" />
+  <link rel="stylesheet" href="/assets/bardy-home.css?v=events-4" />
+  <link rel="stylesheet" href="/assets/bardy-feed.css?v=fix-2" />
+  <link rel="stylesheet" href="/assets/bardy-shell.css?v=fix-2" />
+  <link rel="stylesheet" href="/assets/bardy-ui.css?v=ui-4" />
   <meta name="description" content="ابحث في المواقع المصرية واكتشف الأخبار والصور والفيديوهات والألعاب من مكان واحد عبر بردي." />
   <meta name="robots" content="index,follow" />
   <link rel="canonical" href="https://bardy.pages.dev/" />
@@ -31,12 +32,34 @@
   <meta name="twitter:image" content="https://bardy.pages.dev/assets/bardy-share-preview.jpg" />
   <meta name="twitter:image:alt" content="بردي — محرك البحث المصري للمحتوى المصري بلمسة مصرية" />
 </head>
-<body>
-  <header class="top"><button class="mobile-menu-button" type="button" data-menu-open aria-label="فتح قائمة بردي" aria-expanded="false">☰</button><a href="#" class="top-brand" id="topHome"><img class="logo-image" src="/assets/bardy-logo.webp" alt="بردي"></a><span>محرك البحث المصري</span><button class="install-button" type="button" data-install-app>تثبيت التطبيق</button></header>
+<body data-view="home">
+  <header class="top">
+    <button class="mobile-menu-button" type="button" data-menu-open aria-label="فتح قائمة بردي" aria-expanded="false">☰</button>
+    <a href="/" class="top-brand" id="topHome"><img class="logo-image" src="/assets/bardy-logo.webp" alt="بردي"></a>
+    <span class="top-tagline">محرك البحث المصري</span>
+    <button class="install-button" type="button" data-install-app>تثبيت التطبيق</button>
+    <nav class="top-nav" aria-label="أقسام بردي السريعة">
+      <a class="top-nav-link" href="/games">ألعاب</a>
+      <a class="top-nav-link" href="/images">صور</a>
+      <a class="top-nav-link" href="/videos">فيديو</a>
+      <a class="top-nav-link" href="/news">أخبار</a>
+      <div class="top-more-wrap">
+        <button class="top-more-btn" type="button" data-top-more-toggle aria-expanded="false" aria-label="المزيد من الأقسام">⌄</button>
+        <div class="top-more-menu" data-top-more-menu hidden>
+          <a href="/ai">إجابات AI</a>
+          <a href="/tools/currencies">العملات</a>
+          <a href="/tools/weather">الطقس</a>
+        </div>
+      </div>
+    </nav>
+  </header>
   <main id="app"><h1 class="sr-only">بردي — محرك البحث المصري</h1></main>
-  <div class="drawer-backdrop" data-menu-backdrop></div><aside class="mobile-drawer" data-mobile-drawer aria-hidden="true" aria-label="قائمة بردي"><div class="drawer-head"><span class="drawer-title">قائمة بردي</span><button class="drawer-close" type="button" data-menu-close aria-label="إغلاق القائمة">×</button></div><nav class="drawer-links" aria-label="روابط القائمة"><a class="drawer-link" href="/" data-menu-close>الرئيسية</a><a class="drawer-link" href="/" data-menu-close>بحث جديد</a><span class="drawer-section-heading">معلومات الموقع</span><a class="drawer-link" href="/about" data-menu-close>عن بردي</a><a class="drawer-link" href="/contact" data-menu-close>تواصل معنا</a><a class="drawer-link" href="/privacy" data-menu-close>سياسة الخصوصية</a><a class="drawer-link" href="/terms" data-menu-close>شروط الاستخدام</a><a class="drawer-link" href="/help" data-menu-close>المساعدة والأسئلة الشائعة</a><a class="drawer-link" href="/sitemap" data-menu-close>خريطة الموقع</a></nav></aside>
-  <footer><span>بردي — ابحث في ورق البردي</span><span><a href="/about">عن بردي</a> · <a href="/contact">تواصل</a> · <a href="/privacy">الخصوصية</a> · <a href="/terms">الشروط</a> · <a href="/help">المساعدة</a> · <a href="/sitemap">خريطة الموقع</a></span></footer>
-  <script src="/assets/bardy-home.js?v=events-3"></script>
-  <script src="/assets/bardy-shell.js?v=shell-5"></script>
+  <div class="drawer-backdrop" data-menu-backdrop></div>
+  <aside class="mobile-drawer" data-mobile-drawer aria-hidden="true" aria-label="قائمة بردي"></aside>
+  <footer><span>بردي — ابحث في ورق البردي</span><span><a href="/about">عن بردي</a> · <a href="/privacy">الخصوصية</a> · <a href="/terms">الشروط</a></span></footer>
+  <script src="/assets/bardy-prices.js?v=fix-2"></script>
+  <script src="/assets/bardy-feed.js?v=fix-2"></script>
+  <script src="/assets/bardy-home.js?v=events-4"></script>
+  <script src="/assets/bardy-shell.js?v=fix-2"></script>
 </body>
 </html>

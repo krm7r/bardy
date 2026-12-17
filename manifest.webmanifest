@@ -1,7 +1,7 @@
 {
   "name": "بردي — محرك البحث المصري",
   "short_name": "بردي",
-  "description": "محرك بحث مصري للوصول إلى المواقع والمصادر المصرية.",
+  "description": "محرك بحث مصري يجمع البحث الشامل وإجابات AI والأخبار والصور والفيديو والألعاب والأدوات اليومية.",
   "lang": "ar-EG",
   "dir": "rtl",
   "start_url": "/?source=pwa",
@@ -27,6 +27,56 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "أخبار مصر",
+      "short_name": "الأخبار",
+      "url": "/news",
+      "icons": [
+        {
+          "src": "/assets/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "حالة الطقس",
+      "short_name": "الطقس",
+      "url": "/tools/weather",
+      "icons": [
+        {
+          "src": "/assets/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "العملات والذهب",
+      "short_name": "العملات",
+      "url": "/tools/currencies",
+      "icons": [
+        {
+          "src": "/assets/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "صالة الألعاب",
+      "short_name": "الألعاب",
+      "url": "/games",
+      "icons": [
+        {
+          "src": "/assets/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
     }
   ]
 }

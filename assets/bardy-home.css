@@ -233,3 +233,108 @@ body[data-view="home"] .top{justify-content:flex-end;height:40px;padding-inline:
 .voice-search-status[hidden]{display:none!important}
 @media(max-width:650px){.voice-search-button{width:34px;height:34px;min-width:34px;flex-basis:34px;border-radius:10px}.voice-search-status{margin-top:4px;font-size:11px}}
 @media(prefers-reduced-motion:no-preference){.voice-search-button.is-listening{animation:voice-search-pulse 1.2s ease-in-out infinite alternate}@keyframes voice-search-pulse{to{box-shadow:0 0 0 6px rgba(180,35,24,.06)}}}
+
+/* Desktop Home Top Nav & + Search Mode Dropdown */
+.top-nav { display: none; align-items: center; gap: 6px; margin-inline-start: 14px; }
+body[data-view="home"] .top-nav { display: flex; }
+@media (max-width: 760px) { body[data-view="home"] .top-nav { display: none !important; } }
+.top-nav-link { padding: 7px 12px; border-radius: 999px; font-size: 13.5px; font-weight: 700; color: var(--ink); transition: background .16s ease, color .16s ease; }
+.top-nav-link:hover { background: rgba(8, 127, 91, .1); color: var(--green); text-decoration: none; }
+.top-more-wrap { position: relative; }
+.top-more-btn { width: 34px; height: 34px; min-height: 34px; border: 1px solid rgba(184, 134, 43, .28); border-radius: 999px; background: rgba(255, 255, 255, .82); color: var(--green); font-size: 16px; line-height: 1; display: grid; place-items: center; }
+.top-more-btn[aria-expanded="true"] { transform: rotate(180deg); background: var(--green); color: #fff; }
+.top-more-menu { position: absolute; top: calc(100% + 8px); inset-inline-start: 0; min-width: 150px; padding: 6px; border: 1px solid #dfd3b5; border-radius: 14px; background: rgba(255, 253, 247, .98); box-shadow: 0 12px 28px rgba(0, 0, 0, .14); display: grid; gap: 2px; z-index: 40; }
+.top-more-menu[hidden] { display: none; }
+.top-more-menu a { padding: 9px 12px; border-radius: 10px; font-size: 13.5px; font-weight: 600; color: var(--ink); }
+.top-more-menu a:hover { background: #f4edd6; color: var(--green); text-decoration: none; }
+
+.search-mode-wrap { position: relative; display: flex; align-items: center; flex: 0 0 auto; }
+.search-mode-btn { display: inline-flex; align-items: center; gap: 5px; height: 34px; min-height: 34px; padding: 0 10px; border: 1px solid rgba(8, 127, 91, .22); border-radius: 999px; background: rgba(8, 127, 91, .08); color: var(--green); font-weight: 800; font-size: 16px; transition: background .16s ease; }
+.search-mode-btn:hover { background: rgba(8, 127, 91, .16); }
+.search-mode-btn.has-mode { background: var(--green); color: #fff; border-color: var(--green); }
+.search-mode-plus { font-size: 18px; line-height: 1; }
+.search-mode-pill { font-size: 11.5px; font-weight: 700; }
+.search-mode-menu { position: absolute; top: calc(100% + 10px); inset-inline-start: 0; min-width: 175px; padding: 6px; border: 1px solid #dfd3b5; border-radius: 14px; background: rgba(255, 253, 247, .99); box-shadow: 0 14px 32px rgba(0, 0, 0, .16); display: grid; gap: 3px; z-index: 35; }
+.search-mode-menu[hidden] { display: none; }
+.search-mode-item { display: flex; align-items: center; gap: 9px; width: 100%; min-height: 38px; padding: 8px 11px; border: 0; border-radius: 10px; background: transparent; color: var(--ink); font-size: 13.5px; font-weight: 600; text-align: right; }
+.search-mode-item:hover { background: #f4edd6; color: var(--green); }
+.search-mode-item.active { background: #e6f4ee; color: var(--green); font-weight: 700; }
+.suggestions { top: calc(100% + 8px) !important; }
+html[data-theme="night"] .top-nav-link { color: #e4e8ec; }
+html[data-theme="night"] .top-more-btn { background: #23292e; border-color: #3a444d; color: #4ecda4; }
+html[data-theme="night"] .top-more-menu,
+html[data-theme="night"] .search-mode-menu { background: #1e2429; border-color: #343e46; }
+html[data-theme="night"] .top-more-menu a,
+html[data-theme="night"] .search-mode-item { color: #e4e8ec; }
+html[data-theme="night"] .top-more-menu a:hover,
+html[data-theme="night"] .search-mode-item:hover { background: #283037; color: #4ecda4; }
+html[data-theme="night"] .search-mode-item.active { background: rgba(8, 127, 91, .28); color: #4ecda4; }
+
+/* Align top-nav to start side (right in RTL) and open dropdown inward */
+body[data-view="home"] .top { justify-content: flex-start; gap: 12px; }
+body[data-view="home"] .top-nav { margin-inline-start: 0; margin-inline-end: auto; }
+body[data-view="home"] .top-more-menu { inset-inline-start: 0; inset-inline-end: auto; }
+@media (max-width: 760px) {
+  body[data-view="home"] .top { justify-content: space-between; }
+  body[data-view="home"] .top-brand { margin-inline-start: 0; margin-inline-end: auto; }
+}
+
+body[data-view="home"] .top { position: relative; z-index: 42; }
+
+/* Egyptian Flag Lens Submit Button & Borderless Voice Mic Icon */
+.search-submit {
+  width: 40px !important;
+  min-width: 40px !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  padding: 0 !important;
+  border-radius: 50% !important;
+  background: rgba(8, 127, 91, .08) !important;
+  box-shadow: none !important;
+  display: inline-grid !important;
+  place-items: center !important;
+  flex: 0 0 auto;
+  transition: transform .16s ease, background .16s ease !important;
+}
+.search-submit:hover {
+  background: rgba(8, 127, 91, .16) !important;
+  transform: scale(1.06);
+}
+.search-flag-lens {
+  width: 24px;
+  height: 24px;
+  display: block;
+}
+.voice-search-button {
+  width: 36px !important;
+  min-width: 36px !important;
+  height: 36px !important;
+  min-height: 36px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: #5f6662;
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+}
+.voice-search-button:hover {
+  color: var(--green, #087f5b);
+  background: transparent !important;
+}
+.voice-search-button svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+html[data-theme="night"] .search-submit {
+  background: rgba(78, 205, 164, .12) !important;
+}
+html[data-theme="night"] .voice-search-button {
+  color: #b5bcc2;
+}

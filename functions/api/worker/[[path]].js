@@ -1,9 +1,9 @@
 const ALLOWED_ORIGIN = "https://bardy.pages.dev";
-const ALLOWED_PATHS = new Set(["web", "answers", "images", "videos", "news", "info", "events", "app/weather", "app/currencies", "app/calc"]);
+const ALLOWED_PATHS = new Set(["all", "web", "answers", "images", "videos", "news", "info", "events", "app/weather", "app/currencies", "app/prayer"]);
 const MAX_QUERY_LENGTH = 500;
 const MAX_PAGE = 100;
 const RATE_LIMIT_WINDOW_MS = 60_000;
-const RATE_LIMIT_MAX = 30;
+const RATE_LIMIT_MAX = 60;
 const requestCounts = new Map();
 // Content filter. Terms are stored as one-way hashes of normalized whole words,
 // so no listed term appears in this source. Matching is by whole word (not by
@@ -177,11 +177,12 @@ function validateQuery(url, path) {
       if (base.length > 20 || quotes.length > 200) return "Currency parameters are too long";
       return { service, base, quotes };
     }
-    if (service === "calc") {
-      const expr = (url.searchParams.get("expr") || "").trim();
-      if (!expr) return "An expression is required";
-      if (expr.length > 500) return "Expression is too long";
-      return { service, expr };
+    if (service === "prayer") {
+      const city = (url.searchParams.get("city") || "").trim();
+      const lat = (url.searchParams.get("lat") || "").trim();
+      const lng = (url.searchParams.get("lng") || "").trim();
+      if (city.length > 200 || lat.length > 32 || lng.length > 32) return "Prayer parameters are too long";
+      return { service, city, lat, lng };
     }
   }
   const query = (url.searchParams.get("q") || "").trim();
@@ -236,10 +237,16 @@ export async function onRequestGet({ request, env, params }) {
       if (input.base) upstream.searchParams.set("base", input.base);
       if (input.quotes) upstream.searchParams.set("quotes", input.quotes);
     }
-    if (input.service === "calc") upstream.searchParams.set("expr", input.expr);
+    if (input.service === "prayer") {
+      if (input.city) upstream.searchParams.set("city", input.city);
+      if (input.lat) upstream.searchParams.set("lat", input.lat);
+      if (input.lng) upstream.searchParams.set("lng", input.lng);
+    }
   } else {
     upstream.searchParams.set("q", input.query);
     upstream.searchParams.set("page", String(input.page));
+    const safeVal = (url.searchParams.get("safesearch") || "").trim().toLowerCase();
+    if (["strict", "moderate", "none"].includes(safeVal)) upstream.searchParams.set("safesearch", safeVal);
   }
   if (path === "news") {
     for (const key of ["category", "source"]) {
