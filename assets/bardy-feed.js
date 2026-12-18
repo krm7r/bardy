@@ -340,24 +340,36 @@
     if (category) endpoint.searchParams.set('category', category);
 
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 20000);
+    const timer = setTimeout(() => controller.abort(), 9000);
 
     try {
-      const response = await fetch(endpoint.toString(), { cache: 'no-store', signal: controller.signal });
-      const data = await response.json();
+      const response = await fetch(endpoint.toString(), {
+        cache: 'no-store',
+        signal: controller.signal,
+        headers: { Accept: 'application/json' }
+      });
+      const rawResponse = await response.text();
+      let data = null;
+      try {
+        data = JSON.parse(rawResponse);
+      } catch {
+        throw Error(`استجابة الأخبار ليست JSON: ${rawResponse.slice(0, 120)}`);
+      }
       if (!response.ok || !data?.success) throw Error(data?.error || `HTTP ${response.status}`);
       try { localStorage.setItem(cacheKey(category, page), JSON.stringify({ savedAt: Date.now(), data })); } catch {}
       if (requestId !== state.requestId || category !== (state.category || '')) return;
       applyPageData(data, page, append);
       if (notice) { notice.hidden = true; notice.innerHTML = ''; }
     } catch (error) {
-      if (requestId === state.requestId && !append) {
-        if (state.items.length && notice) {
-          notice.innerHTML = '<span>تعذّر تحديث الأخبار؛ نعرض آخر نسخة محفوظة.</span><button type="button" data-home-news-retry>إعادة المحاولة</button>';
+      if (requestId === state.requestId) {
+        const message = append ? 'تعذر جلب المزيد من الأخبار حاليًا.' : 'تعذر تحميل الأخبار حاليًا.';
+        if (notice) {
+          notice.innerHTML = `<span>${message}</span><button type="button" data-home-news-retry>إعادة المحاولة</button>`;
           notice.hidden = false;
           notice.querySelector('[data-home-news-retry]')?.addEventListener('click', () => loadPage(1, { force: true }));
-        } else {
-          grid.innerHTML = '<div class="home-news-loading home-news-error"><span>تعذر تحميل الأخبار حاليًا.</span><button type="button" data-home-news-retry>إعادة المحاولة</button></div>';
+        }
+        if (!append && !state.items.length) {
+          grid.innerHTML = `<div class="home-news-empty home-news-error"><span>${message}</span><button type="button" data-home-news-retry>إعادة المحاولة</button></div>`;
           grid.querySelector('[data-home-news-retry]')?.addEventListener('click', () => loadPage(1, { force: true }));
         }
       }
