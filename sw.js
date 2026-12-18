@@ -1,4 +1,4 @@
-const VERSION = 'bardy-shell-v54-offline';
+const VERSION = 'bardy-shell-v57-offline';
 const OFFLINE_GAMES_CACHE = 'bardy-games-offline-v1';
 const SHELL = [
   '/', '/index.html', '/article.html', '/all.html', '/results.html', '/web.html', '/ai.html',
