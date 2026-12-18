@@ -1,4 +1,3 @@
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js', {updateViaCache: 'none'}).catch(() => {});
 let deferredInstallPrompt = null;
 window.addEventListener('beforeinstallprompt', e => {
   e.preventDefault();
@@ -66,16 +65,18 @@ function normalizeArabic(value) {
 const SEARCH_HISTORY_KEY = 'bardy:search-history:v1';
 const SEARCH_COUNT_KEY = 'bardy:search-counts:v1';
 const SEARCH_TAB_KEY = 'bardy:last-tab:v1';
-const DEFAULT_SEARCH_TYPE = 'web';
+const DEFAULT_SEARCH_TYPE = 'all';
 
 const SEARCH_MODES = {
-  web: { label: 'الكل (الويب)', short: '', ico: '🔎' },
+  all: { label: 'الجميع', short: '', ico: '▦' },
+  web: { label: 'الويب', short: '', ico: '🔎' },
   videos: { label: 'بحث فيديو', short: 'فيديو', ico: '▶' },
   images: { label: 'بحث صور', short: 'صور', ico: '🖼' },
   answers: { label: 'إجابات AI', short: 'AI', ico: '✨' }
 };
 
 const TAB_PAGES = {
+  all: '/all',
   web: '/web',
   answers: '/ai',
   images: '/images',
@@ -87,12 +88,13 @@ const TAB_PAGES = {
 function tabPagePath(type) { return TAB_PAGES[type] || '/results'; }
 
 const TAB_SUGGESTIONS = {
+  all: ['مواقع مصرية مفيدة', 'خدمات حكومية مصر', 'أخبار مصر'],
   web: ['مواقع مصرية مفيدة', 'خدمات حكومية مصر', 'أخبار مصر'],
   images: ['معالم مصر', 'خريطة مصر', 'صور القاهرة'],
   videos: ['أخبار مصر اليوم', 'مباريات مصر', 'وثائقيات مصر'],
   answers: ['تاريخ الأهرامات', 'أفضل أماكن السياحة في مصر', 'كيف أستخرج بطاقة رقم قومي']
 };
-const TAB_SUGGESTION_LABELS = { web: 'اقتراح عام', images: 'صور', videos: 'فيديوهات', answers: 'AI' };
+const TAB_SUGGESTION_LABELS = { all: 'اقتراح عام', web: 'اقتراح عام', images: 'صور', videos: 'فيديوهات', answers: 'AI' };
 
 function readLocal(key, fallback) {
   try { const value = JSON.parse(localStorage.getItem(key) || 'null'); return value ?? fallback; } catch { return fallback; }
@@ -100,12 +102,8 @@ function readLocal(key, fallback) {
 function writeLocal(key, value) {
   try { localStorage.setItem(key, JSON.stringify(value)); } catch {}
 }
-function getLastTab() {
-  try {
-    const saved = localStorage.getItem(SEARCH_TAB_KEY);
-    return Object.prototype.hasOwnProperty.call(SEARCH_MODES, saved) ? saved : DEFAULT_SEARCH_TYPE;
-  } catch { return DEFAULT_SEARCH_TYPE; }
-}
+/* الجميع دائمًا هو الافتراضي في البحث (لا نتذكر آخر تبويب). */
+function getLastTab() { return DEFAULT_SEARCH_TYPE; }
 function rememberTab(type) {
   try { localStorage.setItem(SEARCH_TAB_KEY, type); } catch {}
 }
@@ -145,7 +143,7 @@ function suggestionPool(type) {
 }
 
 function searchBox(value = '', id = 'homeSearch', type = getLastTab()) {
-  const mode = SEARCH_MODES[type] || SEARCH_MODES.web;
+  const mode = SEARCH_MODES[type] || SEARCH_MODES.all;
   const menuItems = Object.entries(SEARCH_MODES).map(([key, info]) => `
     <button type="button" class="search-mode-item ${key === type ? 'active' : ''}" data-mode-pick="${key}" role="menuitemradio" aria-checked="${key === type ? 'true' : 'false'}">
       <span class="mode-ico" aria-hidden="true">${info.ico}</span>
@@ -284,7 +282,7 @@ function bindSearch() {
         const pick = e.target.closest('[data-mode-pick]');
         if (!pick) return;
         const type = pick.dataset.modePick;
-        const info = SEARCH_MODES[type] || SEARCH_MODES.web;
+        const info = SEARCH_MODES[type] || SEARCH_MODES.all;
         wrap.dataset.searchType = type;
         rememberTab(type);
         if (modePill) {

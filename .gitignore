@@ -1,0 +1,19 @@
+# system / editor junk
+.DS_Store
+Thumbs.db
+*~
+*.swp
+
+# build & test leftovers
+node_modules/
+__pycache__/
+*.pyc
+*.log
+*.tmp
+*.bak
+*.orig
+coverage/
+test-results/
+playwright-report/
+.wrangler/
+.dev.vars

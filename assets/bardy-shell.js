@@ -2,9 +2,6 @@
 (() => {
   if (window.__bardyShell) return;
   window.__bardyShell = true;
-  if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' }).catch(() => {});
-  }
   const KEY = 'bardy:shell:v1';
   const DEFAULTS = {
     bgShow: true,

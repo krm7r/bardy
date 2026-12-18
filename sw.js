@@ -1,26 +1,46 @@
-const VERSION = 'bardy-shell-v61-offline';
+/* Bardy service worker.
+   Two modes, chosen by the page that registers it (see /assets/bardy-pwa.js):
+   • /sw.js?mode=app  — the INSTALLED app. Saves every page, asset and game so the whole app works offline.
+   • /sw.js           — a normal browser visit. Stores nothing (it keeps the site installable, serves games the
+                        visitor chose to save, and removes offline copies left behind by older versions). */
+const VERSION = 'bardy-shell-v63-offline';
 const OFFLINE_GAMES_CACHE = 'bardy-games-offline-v1';
+const APP_MODE = new URL(self.location.href).searchParams.get('mode') === 'app';
+
 const SHELL = [
-  '/', '/index.html', '/article.html', '/all.html', '/results.html', '/web.html', '/ai.html',
-  '/images.html', '/videos.html', '/news.html', '/events.html', '/updates.html',
-  '/about.html', '/contact.html', '/privacy.html', '/terms.html', '/help.html',
-  '/sitemap.html', '/404.html', '/radio.html', '/suggestions.json', '/manifest.webmanifest',
+  '/', '/404.html', '/about.html',
+  '/ai.html', '/all.html', '/article.html',
+  '/contact.html', '/events.html', '/help.html',
+  '/images.html', '/index.html', '/local.html',
+  '/news.html', '/privacy.html', '/radio.html',
+  '/results.html', '/sitemap.html', '/terms.html',
+  '/updates.html', '/videos.html', '/web.html',
+  '/tools/calc.html', '/tools/currencies.html', '/tools/weather.html',
   '/games/index.html', '/games/games.js', '/games/games.css',
-  '/games/thumbs/bazbooz.webp', '/games/thumbs/guard.webp', '/games/thumbs/hairline.webp', '/games/thumbs/hill-climb.webp', '/games/thumbs/hole-swallow.webp', '/games/thumbs/metro-rush.webp', '/games/thumbs/mini-world.webp', '/games/thumbs/neon-run.webp', '/games/thumbs/stickman-fort.webp', '/games/thumbs/watermelon.webp',
-  '/tools/weather.html', '/tools/currencies.html', '/tools/calc.html',
-  '/assets/bardy-logo.webp', '/assets/bardy-share-preview.jpg', '/assets/bardy-radio-share-preview.jpg',
-  '/assets/flag-search-logo.webp', '/assets/papyrus-light.webp',
-  '/assets/icon-192.png', '/assets/icon-512.png', '/assets/apple-touch-icon.png',
-  '/assets/favicon.png', '/assets/site-placeholder.svg', '/assets/news-placeholder.svg',
-  '/assets/bardy-home.css', '/assets/bardy-home.js', '/assets/bardy-feed.css', '/assets/bardy-feed.js', '/assets/bardy-prices.js', '/assets/bardy-article.css',
-  '/assets/bardy-article.js', '/assets/bardy-results.css', '/assets/bardy-search.js',
-  '/assets/bardy-news.css', '/assets/bardy-news.js', '/assets/bardy-content.css',
-  '/assets/bardy-shell.css', '/assets/bardy-shell.js', '/assets/bardy-ui.css',
-  '/assets/bardy-apps.js', '/assets/bardy-apps.css',
-  '/assets/bg/backgrounds.json',
-  '/assets/bg/photos/giza-1.webp', '/assets/bg/photos/sphinx-1.webp',
-  '/assets/bg/photos/karnak-1.webp', '/assets/bg/photos/abu-simbel-1.webp',
-  '/assets/bg/photos/nile-1.webp', '/assets/bg/photos/luxor-1.webp', '/assets/bg/photos/philae-1.webp',
+  '/games/thumbs/bazbooz.webp', '/games/thumbs/guard.webp', '/games/thumbs/hairline.webp',
+  '/games/thumbs/hill-climb.webp', '/games/thumbs/hole-swallow.webp', '/games/thumbs/memory.webp',
+  '/games/thumbs/metro-rush.webp', '/games/thumbs/mini-world.webp', '/games/thumbs/neon-run.webp',
+  '/games/thumbs/stickman-fort.webp', '/games/thumbs/trivia.webp', '/games/thumbs/watermelon.webp',
+  '/games/thumbs/xo.webp', '/manifest.webmanifest', '/suggestions.json',
+  '/assets/apple-touch-icon.png', '/assets/bardy-apps.css', '/assets/bardy-apps.js',
+  '/assets/bardy-article.css', '/assets/bardy-article.js', '/assets/bardy-content.css',
+  '/assets/bardy-feed.css', '/assets/bardy-feed.js', '/assets/bardy-home.css',
+  '/assets/bardy-home.js', '/assets/bardy-logo.webp', '/assets/bardy-news.css',
+  '/assets/bardy-news.js', '/assets/bardy-prices.js', '/assets/bardy-pwa.js',
+  '/assets/bardy-radio-share-preview.jpg', '/assets/bardy-results.css', '/assets/bardy-search.js',
+  '/assets/bardy-share-preview.jpg', '/assets/bardy-shell.css', '/assets/bardy-shell.js',
+  '/assets/bardy-ui.css', '/assets/favicon.png', '/assets/flag-search-logo.webp',
+  '/assets/icon-192.png', '/assets/icon-512.png', '/assets/news-placeholder.svg',
+  '/assets/papyrus-light.webp', '/assets/site-placeholder.svg', '/assets/bg/CREDITS.md',
+  '/assets/bg/backgrounds.json', '/assets/bg/photos/.gitkeep', '/assets/bg/photos/abu-simbel-1.webp',
+  '/assets/bg/photos/giza-1.webp', '/assets/bg/photos/karnak-1.webp', '/assets/bg/photos/luxor-1.webp',
+  '/assets/bg/photos/nile-1.webp', '/assets/bg/photos/philae-1.webp', '/assets/bg/photos/sphinx-1.webp',
+];
+const GAME_PAGES = [
+  '/games/play/bazbooz.html', '/games/play/guard.html', '/games/play/hairline.html',
+  '/games/play/hill-climb.html', '/games/play/hole-swallow.html', '/games/play/metro-rush.html',
+  '/games/play/mini-world.html', '/games/play/neon-run.html', '/games/play/stickman-fort.html',
+  '/games/play/watermelon.html',
 ];
 const SHELL_PATHS = new Set(SHELL);
 const OFFLINE_DOCUMENTS = new Map([
@@ -74,6 +94,8 @@ function resolveDocumentPath(pathname) {
 }
 
 self.addEventListener('install', event => {
+  // Normal visit: nothing is downloaded. Installed app: save the whole app.
+  if (!APP_MODE) { event.waitUntil(self.skipWaiting()); return; }
   event.waitUntil((async () => {
     const cache = await caches.open(VERSION);
     await Promise.all(SHELL.map(async path => {
@@ -87,11 +109,21 @@ self.addEventListener('install', event => {
           const dirPath = path.slice(0, -'/index.html'.length) || '/';
           await cache.put(dirPath, cleanRes.clone());
         } else if (path.endsWith('.html') && path !== '/index.html' && path !== '/404.html') {
-          const cleanPath = path.slice(0, -'.html'.length);
-          await cache.put(cleanPath, cleanRes.clone());
+          await cache.put(path.slice(0, -'.html'.length), cleanRes.clone());
         }
       } catch (err) {
         console.warn('[Bardy SW] failed to precache', path, err?.message || err);
+      }
+    }));
+    // The app also keeps every game, so it can be played without internet.
+    const games = await caches.open(OFFLINE_GAMES_CACHE);
+    await Promise.all(GAME_PAGES.map(async path => {
+      try {
+        if (await games.match(path, { ignoreSearch: true })) return;
+        const res = await fetch(new Request(path, { cache: 'reload', redirect: 'follow' }));
+        if (res.ok) await games.put(path, await stripRedirect(res));
+      } catch (err) {
+        console.warn('[Bardy SW] failed to save game', path, err?.message || err);
       }
     }));
     await self.skipWaiting();
@@ -99,11 +131,15 @@ self.addEventListener('install', event => {
 });
 
 self.addEventListener('activate', event => {
-  event.waitUntil(
-    caches.keys()
-      .then(keys => Promise.all(keys.filter(key => key !== VERSION && key !== OFFLINE_GAMES_CACHE).map(key => caches.delete(key))))
-      .then(() => self.clients.claim()),
-  );
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys.filter(key => {
+      if (key === OFFLINE_GAMES_CACHE) return false;          // games saved by the visitor / the app are kept
+      if (APP_MODE) return key !== VERSION;                    // app: drop old versions only
+      return true;                                             // normal visit: drop any offline copy
+    }).map(key => caches.delete(key)));
+    await self.clients.claim();
+  })());
 });
 
 self.addEventListener('fetch', event => {
@@ -112,6 +148,7 @@ self.addEventListener('fetch', event => {
   if (url.origin !== self.location.origin || request.method !== 'GET') return;
   if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/app/')) return;
 
+  // Games the visitor saved on purpose (works in both modes).
   if (url.pathname.startsWith('/games/play/')) {
     event.respondWith((async () => {
       try {
@@ -128,12 +165,16 @@ self.addEventListener('fetch', event => {
         const gamesCache = await caches.open(OFFLINE_GAMES_CACHE);
         const cachedGame = await gamesCache.match(request, { ignoreSearch: true });
         if (cachedGame) return await stripRedirect(cachedGame);
+        if (!APP_MODE) return Response.error();
         const fallback = await caches.match('/games/index.html', { ignoreSearch: true });
         return fallback ? await stripRedirect(fallback) : Response.error();
       }
     })());
     return;
   }
+
+  // Everything below is the installed app only. A normal visit goes straight to the network.
+  if (!APP_MODE) return;
 
   if (request.mode === 'navigate') {
     event.respondWith((async () => {

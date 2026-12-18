@@ -76,6 +76,7 @@
     @media(prefers-reduced-motion:reduce){.bg i.on,.playing .eq b{animation:none}.bg i{transition:none}}
   </style>
   <link rel="stylesheet" href="/assets/bardy-ui.css?v=ui-4" />
+<script src="/assets/bardy-pwa.js?v=pwa-1" defer></script>
 </head>
 <body>
   <div class="bg" id="bg" aria-hidden="true"><i></i><i></i></div>
@@ -199,6 +200,5 @@
       if (navigator.share) { const n = $('native'); n.hidden = false; n.addEventListener('click', () => navigator.share({ title: document.title, text, url }).catch(() => {})); }
     })();
   </script>
-  <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' }).catch(() => {});</script>
 </body>
 </html>

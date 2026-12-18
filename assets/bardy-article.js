@@ -1,4 +1,3 @@
-if('serviceWorker'in navigator)navigator.serviceWorker.register('/sw.js',{updateViaCache:'none'}).catch(()=>{});
 const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#039;');
 const params=new URLSearchParams(location.search),id=params.get('id')||'';
 const placeholder='/assets/news-placeholder.svg';
