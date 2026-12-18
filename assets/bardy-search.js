@@ -194,11 +194,11 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js', {up
     function standardStack(items,type){if(!items?.length)return '<div class="empty">لم نجد نتائج مطابقة. جرّب عبارة أخرى.</div>';return `<section class="result-section"><div class="media-stack">${items.map(item=>`<article class="media-card"><div class="result-logo">${icon}</div><div><h3><a href="${esc(item.url||'#')}" target="_blank" rel="noopener noreferrer">${esc(item.title||'نتيجة بدون عنوان')}</a></h3><div class="result-url">${esc(compactUrl(item.url||''))}</div><p>${esc(stripMarkdown(item.description)||'لا يوجد وصف لهذه النتيجة.')}</p></div></article>`).join('')}</div></section>`;}
 
     function answerFromData(data){return String(data?.items?.[0]?.text||data?.items?.[0]?.description||data?.answer||'تعذر استخراج إجابة من النموذج.').trim();}
-    function answerInlineMd(text,byId){return esc(text).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/\*([^*]+)\*/g,'<em>$1</em>').replace(/\[(\d{1,2})\]/g,(mark,n)=>{const s=byId.get(String(Number(n)));const url=String(s?.url||'');if(!/^https?:\/\//i.test(url))return '';let host='';try{host=new URL(url).hostname.replace(/^www\./,'');}catch{return '';}return `<a class="answer-cite" href="${esc(url)}" target="_blank" rel="noopener noreferrer" title="${esc(s.title||host)}">${esc(host)}</a>`;});}
-    function answerMarkup(value,sources=[]){const byId=new Map((Array.isArray(sources)?sources:[]).map((s,i)=>[String(s?.id||i+1),s]));const lines=String(value||'').replace(/\r\n?/g,'\n').split('\n');const out=[];let listType='';const closeList=()=>{if(listType){out.push(listType==='ol'?'</ol>':'</ul>');listType='';}};for(const raw of lines){const line=raw.trim();if(!line){closeList();continue;}const hMatch=line.match(/^#{1,4}\s+(.+)$/);if(hMatch){closeList();out.push(`<h3 class="answer-md-h">${answerInlineMd(hMatch[1],byId)}</h3>`);continue;}const ulMatch=line.match(/^[-*•]\s+(.+)$/);if(ulMatch){if(listType!=='ul'){closeList();listType='ul';out.push('<ul class="answer-md-list">');}out.push(`<li>${answerInlineMd(ulMatch[1],byId)}</li>`);continue;}const olMatch=line.match(/^\d+[.)]\s+(.+)$/);if(olMatch){if(listType!=='ol'){closeList();listType='ol';out.push('<ol class="answer-md-list">');}out.push(`<li>${answerInlineMd(olMatch[1],byId)}</li>`);continue;}closeList();out.push(`<p>${answerInlineMd(line,byId)}</p>`);}closeList();return out.join('');}
-    function shortSourceTitle(source){const raw=String(source?.title||source?.source||'مصدر').trim();const words=raw.split(/\s+/).filter(Boolean);return words.slice(0,3).join(' ')+(words.length>3?'…':'');}
+    function answerInlineMd(text,byId){const links=[];const safeHref=u=>{try{const x=new URL(u);return /^https?:$/.test(x.protocol)?x.href:'';}catch{return '';}};const stash=(label,u)=>{const href=safeHref(u);if(!href)return esc(label);let host='';try{host=new URL(href).hostname.replace(/^www\./,'');}catch{}const cleanLabel=String(label||'').trim(),isDomain=/^[a-z0-9.-]+\.[a-z]{2,}(\/\S*)?$/i.test(cleanLabel);links.push(`<a class="answer-link" href="${esc(href)}" target="_blank" rel="noopener noreferrer"${isDomain?' dir="ltr"':''}>${esc(cleanLabel||host)}</a>`);return `\u0000${links.length-1}\u0000`;};let src=String(text||'').replace(/(\[((?:[^\[\]]|\[[^\]]*\])+)\]\(\s*<?((?:[^\s()<>]|\([^\s()<>]*\))+)>?(?:\s+["“][^"”]*["”])?\s*\))(?:\s*\[(?:[^\[\]]|\[[^\]]*\])+\]\(\s*<?\3>?\s*\))+/g,'$1').replace(/\[((?:[^\[\]]|\[[^\]]*\])+)\]\(\s*<?((?:[^\s()<>]|\([^\s()<>]*\))+)>?(?:\s+["“][^"”]*["”])?\s*\)/g,(m,label,u)=>stash(label.replace(/\*\*|__|`/g,''),u)).replace(/\[([^\]]+)\]\((?!\s*<?https?:\/\/)[^)]*\)/g,'$1').replace(/(^|[\s(،:])(https?:\/\/[^\s)<>،]+[^\s)<>،.,;:!؟])/g,(m,pre,u)=>pre+stash(u.replace(/^https?:\/\/(www\.)?/i,'').replace(/\/$/,''),u));return esc(src).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/\*([^*]+)\*/g,'<em>$1</em>').replace(/\[(\d{1,2})\]/g,(mark,n)=>{const s=byId.get(String(Number(n)));const url=String(s?.url||'');if(!/^https?:\/\//i.test(url))return '';let host='';try{host=new URL(url).hostname.replace(/^www\./,'');}catch{return '';}return `<a class="answer-cite" href="${esc(url)}" target="_blank" rel="noopener noreferrer" title="${esc(s.title||host)}">${esc(host)}</a>`;}).replace(/\u0000(\d+)\u0000/g,(m,i)=>links[Number(i)]||'');}
+    function answerMarkup(value,sources=[]){const byId=new Map((Array.isArray(sources)?sources:[]).map((s,i)=>[String(s?.id||i+1),s]));const lines=String(value||'').replace(/\r\n?/g,'\n').replace(/\]\s*\n\s*\(/g,'](').replace(/\(\s*\n\s*(https?:)/g,'($1').replace(/\[([^\]\n]{1,200})\n([^\]\n]{1,200})\]\(/g,'[$1 $2](').split('\n');const out=[];let listType='';const closeList=()=>{if(listType){out.push(listType==='ol'?'</ol>':'</ul>');listType='';}};for(const raw of lines){const line=raw.trim();if(!line){closeList();continue;}const hMatch=line.match(/^#{1,4}\s+(.+)$/);if(hMatch){closeList();out.push(`<h3 class="answer-md-h">${answerInlineMd(hMatch[1],byId)}</h3>`);continue;}const ulMatch=line.match(/^[-*•]\s+(.+)$/);if(ulMatch){if(listType!=='ul'){closeList();listType='ul';out.push('<ul class="answer-md-list">');}out.push(`<li>${answerInlineMd(ulMatch[1],byId)}</li>`);continue;}const olMatch=line.match(/^\d+[.)]\s+(.+)$/);if(olMatch){if(listType!=='ol'){closeList();listType='ol';out.push('<ol class="answer-md-list">');}out.push(`<li>${answerInlineMd(olMatch[1],byId)}</li>`);continue;}closeList();out.push(`<p>${answerInlineMd(line,byId)}</p>`);}closeList();return out.join('');}
+    function shortSourceTitle(source){const raw=String(source?.title||sourceHost(source?.url)||'مصدر').trim();const words=raw.split(/\s+/).filter(Boolean);return words.slice(0,3).join(' ')+(words.length>3?'…':'');}
     function sourceHost(url){try{return new URL(String(url||'')).hostname.replace(/^www\./,'');}catch{return '';}}
-    function answerSourcesMarkup(data){const allSources=Array.isArray(data?.sources)?data.sources:[];if(!allSources.length)return '';const sources=allSources.slice(0,5);const desktopItems=sources.map((source)=>{const host=sourceHost(source.url),iconUrl=host?`https://www.google.com/s2/favicons?domain=${encodeURIComponent(host)}&sz=32`:'/assets/site-placeholder.svg',label=esc(source.title||host||'مصدر موثوق'),sub=esc(source.source||host||'مصدر خارجي');return `<li><img class="answer-source-ico" src="${esc(iconUrl)}" alt="" loading="lazy" onerror="this.onerror=null;this.src='/assets/site-placeholder.svg'"><div>${source.url?`<a href="${esc(source.url)}" target="_blank" rel="noopener noreferrer">${label}</a>`:`<span class="answer-source-title">${label}</span>`}<span>${sub}</span></div></li>`;}).join('');const mobileChips=sources.map(source=>{const host=sourceHost(source.url),iconUrl=host?`https://www.google.com/s2/favicons?domain=${encodeURIComponent(host)}&sz=32`:'/assets/site-placeholder.svg',shortLabel=esc(shortSourceTitle(source));return source.url?`<a class="answer-source-chip" href="${esc(source.url)}" target="_blank" rel="noopener noreferrer" title="${esc(source.title||shortLabel)}"><img src="${esc(iconUrl)}" alt="" loading="lazy" onerror="this.onerror=null;this.src='/assets/site-placeholder.svg'"><span>${shortLabel}</span></a>`:`<span class="answer-source-chip"><img src="${esc(iconUrl)}" alt="" loading="lazy" onerror="this.onerror=null;this.src='/assets/site-placeholder.svg'"><span>${shortLabel}</span></span>`;}).join('');return `<aside class="answer-sources" aria-label="مصادر الإجابة"><div class="answer-sources-head"><h2>المصادر</h2><span>${sources.length}</span></div><ol class="answer-sources-desktop">${desktopItems}</ol><div class="answer-sources-mobile">${mobileChips}</div></aside>`;}
+    function answerSourcesMarkup(data){const allSources=Array.isArray(data?.sources)?data.sources:[];if(!allSources.length)return '';const sources=allSources.slice(0,5);const desktopItems=sources.map((source)=>{const host=sourceHost(source.url),iconUrl=host?`https://www.google.com/s2/favicons?domain=${encodeURIComponent(host)}&sz=32`:'/assets/site-placeholder.svg',label=esc(source.title||host||'مصدر موثوق'),sub=esc(host||'مصدر خارجي');return `<li><img class="answer-source-ico" src="${esc(iconUrl)}" alt="" loading="lazy" onerror="this.onerror=null;this.src='/assets/site-placeholder.svg'"><div>${source.url?`<a href="${esc(source.url)}" target="_blank" rel="noopener noreferrer">${label}</a>`:`<span class="answer-source-title">${label}</span>`}<span>${sub}</span></div></li>`;}).join('');const mobileChips=sources.map(source=>{const host=sourceHost(source.url),iconUrl=host?`https://www.google.com/s2/favicons?domain=${encodeURIComponent(host)}&sz=32`:'/assets/site-placeholder.svg',shortLabel=esc(shortSourceTitle(source));return source.url?`<a class="answer-source-chip" href="${esc(source.url)}" target="_blank" rel="noopener noreferrer" title="${esc(source.title||shortLabel)}"><img src="${esc(iconUrl)}" alt="" loading="lazy" onerror="this.onerror=null;this.src='/assets/site-placeholder.svg'"><span>${shortLabel}</span></a>`:`<span class="answer-source-chip"><img src="${esc(iconUrl)}" alt="" loading="lazy" onerror="this.onerror=null;this.src='/assets/site-placeholder.svg'"><span>${shortLabel}</span></span>`;}).join('');return `<aside class="answer-sources" aria-label="مصادر الإجابة"><div class="answer-sources-head"><h2>المصادر</h2><span>${sources.length}</span></div><ol class="answer-sources-desktop">${desktopItems}</ol><div class="answer-sources-mobile">${mobileChips}</div></aside>`;}
     function renderAnswerCard(data,q,overview=false){const answer=answerFromData(data),sources=Array.isArray(data?.sources)?data.sources:[],displayAnswer=answer.replace(/\s*\[(\d+)\]/g,(mark,index)=>sources.some((s,i)=>String(s?.id||i+1)===String(Number(index)))?mark:''),uncertain=data?.status==='insufficient_sources'||/لا أستطيع تأكيد|لا يمكن الإجابة|غير متأكد|لا توجد معلومات/.test(answer),kicker=overview?'نظرة سريعة':(uncertain?'تحتاج لمراجعة':'إجابة بالذكاء الاصطناعي'),sourcesHtml=(overview&&!sources.length)?'':answerSourcesMarkup(data),hasSources=Boolean(sourcesHtml);return `<article class="answer-card answer-unified ${hasSources?'has-sources':''} ${uncertain?'answer-card-uncertain':''} ${overview?'web-answer-overview':''}" aria-label="إجابة Bardy AI"><div class="answer-unified-grid"><div class="answer-main-col"><header class="answer-card-head"><div class="answer-card-brand"><span class="answer-card-mark" aria-hidden="true">✦</span><div><span class="answer-card-kicker">${kicker}</span><h2>Bardy AI</h2></div></div>${uncertain?'<span class="answer-card-source">راجع المصادر</span>':''}</header><div class="answer-card-body is-clamped" data-answer-body>${answerMarkup(displayAnswer,sources)}</div><button type="button" class="answer-expand-btn" data-answer-expand hidden>عرض المزيد</button></div>${sourcesHtml}</div></article>`;}
     function syncAnswerExpanders(){requestAnimationFrame(()=>{document.querySelectorAll('[data-answer-body]').forEach(body=>{const btn=body.parentElement?.querySelector('[data-answer-expand]');if(!btn)return;if(body.classList.contains('is-expanded')){btn.hidden=false;return;}btn.hidden=!(body.scrollHeight>body.clientHeight+6);});});}
     if(!document.body.dataset.answerExpandBound){document.body.dataset.answerExpandBound='1';document.addEventListener('click',e=>{const btn=e.target.closest('[data-answer-expand]');if(!btn)return;const body=btn.parentElement?.querySelector('[data-answer-body]');if(!body)return;const expanded=body.classList.toggle('is-expanded');body.classList.toggle('is-clamped',!expanded);btn.textContent=expanded?'عرض أقل':'عرض المزيد';});}
@@ -525,14 +525,23 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js', {up
 
     function allStack(items,q){
       if(!items?.length)return '<div class="empty web-empty"><strong>لم نجد نتائج مطابقة.</strong><span>جرّب كلمة أكثر تحديدًا أو صياغة مختلفة.</span></div>';
-      const webItems=[],imgItems=[],vidItems=[],newsItems=[];
+      /* Keep the media blocks the API chose (images / videos / news), in the API's order. */
+      const rawGroups=[];
       for(const raw of items){
         const t=String(raw?.type||'web').toLowerCase();
-        if(t==='image'||t==='images')imgItems.push(raw);
-        else if(t==='video'||t==='videos')vidItems.push(raw);
-        else if(t==='news')newsItems.push(raw);
-        else webItems.push(raw);
+        const kind=(t==='image'||t==='images')?'images':(t==='video'||t==='videos')?'videos':(t==='news')?'news':'web';
+        const last=rawGroups[rawGroups.length-1];
+        if(last&&last.kind===kind)last.items.push(raw);
+        else rawGroups.push({kind,items:[raw]});
       }
+      /* A media block with more than MEDIA_BLOCK_MAX items is split into several even blocks; 6 or fewer stay as they are. */
+      const MEDIA_BLOCK_MAX=6;
+      const groups=rawGroups.flatMap(g=>{
+        if(g.kind==='web'||g.items.length<=MEDIA_BLOCK_MAX)return [g];
+        const parts=Math.ceil(g.items.length/MEDIA_BLOCK_MAX),size=Math.ceil(g.items.length/parts),out=[];
+        for(let i=0;i<g.items.length;i+=size)out.push({kind:g.kind,items:g.items.slice(i,i+size)});
+        return out;
+      });
       const chunk=(arr,n)=>{const out=[];for(let i=0;i<arr.length;i+=n)out.push(arr.slice(i,i+n));return out;};
       const allImgs=[];
       const allVids=[];
@@ -564,21 +573,26 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js', {up
         }).join('');
         return `<section class="all-block"><div class="all-block-head"><span>أخبار</span><a href="/news?q=${encodeURIComponent(q)}">المزيد ←</a></div><div class="all-news-list">${cards}</div></section>`;
       };
-      /* Mix the result types: a few web results, then a media block, and so on, so no single type fills the page. */
-      const WEB_PER_BLOCK=3;
-      const webQueue=chunk(webItems,WEB_PER_BLOCK);
-      const mediaQueue=[];
-      const imgChunks=chunk(imgItems,5),vidChunks=chunk(vidItems,4),newsChunks=chunk(newsItems,4);
-      const rounds=Math.max(imgChunks.length,vidChunks.length,newsChunks.length);
-      for(let i=0;i<rounds;i++){
-        if(imgChunks[i])mediaQueue.push(()=>imagesBlock(imgChunks[i]));
-        if(vidChunks[i])mediaQueue.push(()=>videosBlock(vidChunks[i]));
-        if(newsChunks[i])mediaQueue.push(()=>newsBlock(newsChunks[i]));
-      }
+      const renderMedia=g=>g.kind==='images'?imagesBlock(g.items):g.kind==='videos'?videosBlock(g.items):newsBlock(g.items);
+      const webAll=groups.filter(g=>g.kind==='web').flatMap(g=>g.items);
+      const mediaGroups=groups.filter(g=>g.kind!=='web');
       const parts=[];
-      while(webQueue.length||mediaQueue.length){
-        if(webQueue.length)parts.push(webBlock(webQueue.shift()));
-        if(mediaQueue.length)parts.push(mediaQueue.shift()());
+      if(!mediaGroups.length||webAll.length<4){
+        /* Few web results (or no media): just follow the API order. */
+        groups.forEach(g=>parts.push(g.kind==='web'?webBlock(g.items):renderMedia(g)));
+      }else{
+        /* Many web results: don't show them as one long block. Split them evenly around the media blocks.
+           A media block the API put first stays first, unless it is the only one (then it goes between the halves). */
+        const lead=(groups[0].kind!=='web'&&mediaGroups.length>1)?[groups[0]]:[];
+        const rest=mediaGroups.slice(lead.length);
+        lead.forEach(g=>parts.push(renderMedia(g)));
+        if(!rest.length)parts.push(webBlock(webAll));
+        else{
+          const size=Math.ceil(webAll.length/(rest.length+1));
+          const segs=chunk(webAll,size);
+          segs.forEach((seg,i)=>{parts.push(webBlock(seg));if(rest[i])parts.push(renderMedia(rest[i]));});
+          rest.slice(segs.length).forEach(g=>parts.push(renderMedia(g)));
+        }
       }
       const blocks=parts.filter(Boolean).join('');
       window.__bardyAllImages=allImgs;

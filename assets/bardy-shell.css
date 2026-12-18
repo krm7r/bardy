@@ -231,3 +231,7 @@ html[data-theme="night"] .bs-theme-icon-btn.active .bs-theme-glyph svg {
 
 .bs-tab.bs-tab-inline{position:static;flex:none;flex-direction:row;justify-content:center;width:40px;height:40px;padding:0;border-radius:12px;box-shadow:none}
 .bs-tab.bs-tab-inline span{display:none}
+
+/* روابط داخل إجابة الذكاء الاصطناعي */
+.answer-link{color:#087f5b;font-weight:600;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px;overflow-wrap:anywhere;unicode-bidi:isolate}
+.answer-link:hover{color:#055a41;text-decoration-thickness:2px}
