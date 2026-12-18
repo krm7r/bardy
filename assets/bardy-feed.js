@@ -283,7 +283,7 @@
     state.page = Math.max(1, Number(data?.page || page));
     const total = Number(data?.total || cleanItems.length) || cleanItems.length;
     state.totalPages = Math.max(1, Number(data?.total_pages || Math.ceil(total / PAGE_SIZE)) || 1);
-    state.hasMore = Boolean(data?.has_more) || state.page < state.totalPages;
+    state.hasMore = (cleanItems.length > 0) && (Boolean(data?.has_more) || state.page < state.totalPages);
 
     const grid = document.getElementById('homeNewsGrid');
     if (!grid) return;
@@ -301,7 +301,7 @@
     const sentinel = document.getElementById('homeFeedSentinel');
     if (sentinel) {
       sentinel.hidden = !state.hasMore;
-      sentinel.textContent = state.hasMore ? 'جارٍ تحميل المزيد من الأخبار…' : '';
+      sentinel.textContent = state.hasMore ? (state.loading ? 'جارٍ جلب المزيد من الأخبار…' : 'مرّر لتحميل المزيد من الأخبار…') : '';
     }
   }
 
@@ -325,6 +325,10 @@
       return;
     }
 
+    if (append) {
+      const sentinel = document.getElementById('homeFeedSentinel');
+      if (sentinel) { sentinel.hidden = false; sentinel.textContent = 'جارٍ جلب المزيد من الأخبار…'; }
+    }
     if (!append && !cached && !state.items.length) {
       grid.innerHTML = '<div class="home-news-loading">جارٍ تحميل أحدث الأخبار…</div>';
     }
@@ -363,6 +367,10 @@
       if (requestId === state.requestId && refresh) {
         refresh.disabled = false;
         refresh.classList.remove('is-spinning');
+      }
+      if (requestId === state.requestId) {
+        const sentinel = document.getElementById('homeFeedSentinel');
+        if (sentinel) { sentinel.hidden = !state.hasMore; sentinel.textContent = state.hasMore ? 'مرّر لتحميل المزيد من الأخبار…' : ''; }
       }
     }
   }
