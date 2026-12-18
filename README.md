@@ -90,6 +90,17 @@
                                                                        └ الطقس والعملات والحاسبة
 ```
 
+### إعداد خدمة البحث في Cloudflare Pages
+
+يستخدم وسيط Pages المتغيرين السريين التاليين للاتصال بعامل البحث:
+
+```text
+LEEG_URL=https://leeg.egmsr.workers.dev
+LEEG_KEY=<قيمة GATEWAY_KEY الخاصة بعامل leeg>
+```
+
+اضبط `LEEG_URL` على جذر العامل فقط؛ يضيف الوسيط مسارات `/web` و`/all` وبقية المسارات تلقائيًا. لا تضع أي مفتاح في ملفات JavaScript أو HTML الخاصة بالمتصفح. بعد تعديل أسرار Production، أعد نشر مشروع Pages.
+
 ## 🛠️ التقنيات
 HTML · CSS · JavaScript · React (مجمّع لأداة الطقس) · Cloudflare Pages & Functions · Service Worker & Cache API (PWA) · WebP.
 

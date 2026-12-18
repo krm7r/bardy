@@ -230,7 +230,14 @@ export async function onRequestGet({ request, env, params }) {
   }
 
   const upstream = new URL(env.LEEG_URL);
-  upstream.pathname = `${upstream.pathname.replace(/\/$/, "")}/${path}`;
+  // Accept the Worker root or an endpoint URL without creating paths such as
+  // /search/web when LEEG_URL was configured with /search by mistake.
+  const configuredPath = upstream.pathname.replace(/\/+$/, "");
+  const basePath = configuredPath.replace(
+    /\/(?:search|all|web|answers|info|images|videos|news|events)$/i,
+    "",
+  );
+  upstream.pathname = `${basePath}/${path}`;
   if (path.startsWith("app/")) {
     if (input.service === "weather") upstream.searchParams.set("city", input.city);
     if (input.service === "currencies") {
@@ -266,7 +273,12 @@ export async function onRequestGet({ request, env, params }) {
     try {
       output = JSON.stringify(filterPayload(JSON.parse(body)));
     } catch {
-      output = JSON.stringify({ success: false, error: "Invalid search service response" });
+      output = JSON.stringify({
+        success: false,
+        error: response.ok
+          ? "Invalid search service response"
+          : "Search service returned a non-JSON error",
+      });
     }
     return new Response(output, {
       status: response.ok ? response.status : 502,
