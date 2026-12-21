@@ -121,12 +121,12 @@
   }
   function restartBgTimer() {
     clearInterval(bgTimer); bgTimer = null;
-    if (st.bgShow && st.bgAuto && st.theme === 'default' && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (st.bgShow && st.bgAuto && st.theme !== 'night' && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
       bgTimer = setInterval(() => { if (!document.hidden) showBg(current + 1); }, Math.max(8, st.bgInterval) * 1000);
     }
   }
   function applyBgVisibility() {
-    const show = st.bgShow && st.theme === 'default';
+    const show = st.bgShow && st.theme !== 'night'; // الوضع النهاري يحتفظ بالخلفيات
     root.classList.toggle('bs-nobg', !show);
   }
 

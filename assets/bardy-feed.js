@@ -67,14 +67,16 @@
     const image = item.image_url || item.image || '/assets/news-placeholder.svg';
     const sourceUrl = item.url || item.link || '';
     const title = item.title || 'خبر بدون عنوان';
+    const hostOf = u => { try { return new URL(String(u)).hostname.replace(/^www\./, ''); } catch { return ''; } };
     const description = item.description || item.text || item.summary || 'اضغط لقراءة تفاصيل الخبر من المصدر.';
     const shareParams = new URLSearchParams({
       id: articleId(item),
       title: String(title).slice(0, 300),
       description: String(description).slice(0, 300),
       image: String(image).slice(0, 1200),
-      source: String(item.source || 'مصدر الخبر').slice(0, 120),
-      url: String(sourceUrl).slice(0, 1500)
+      source: String(item.source || hostOf(sourceUrl)).slice(0, 120),
+      url: String(sourceUrl).slice(0, 1500),
+      back: '/'
     });
     const articleUrl = `/article?${shareParams.toString()}`;
     return `<article class="home-news-card ${index === 0 ? 'featured' : ''}">
@@ -82,7 +84,7 @@
       <div class="home-news-card-body">
         <h3><a href="${esc(articleUrl)}">${esc(title)}</a></h3>
         <p>${esc(description)}</p>
-        <div class="home-news-card-meta"><span>${esc(item.source || 'مصدر الخبر')}</span><span>${esc(categoryLabel(item.category))}</span></div>
+        <div class="home-news-card-meta"><span>${esc(item.source || hostOf(sourceUrl) || 'مصدر الخبر')}</span><span>${esc(categoryLabel(item.category))}</span></div>
       </div>
     </article>`;
   }
@@ -339,23 +341,37 @@
     endpoint.searchParams.set('page_size', String(PAGE_SIZE));
     if (category) endpoint.searchParams.set('category', category);
 
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 9000);
-
+    // One automatic retry: a single slow or failed answer from the news service should not show an error.
+    let timer = null;
     try {
-      const response = await fetch(endpoint.toString(), {
-        cache: 'no-store',
-        signal: controller.signal,
-        headers: { Accept: 'application/json' }
-      });
-      const rawResponse = await response.text();
       let data = null;
-      try {
-        data = JSON.parse(rawResponse);
-      } catch {
-        throw Error(`استجابة الأخبار ليست JSON: ${rawResponse.slice(0, 120)}`);
+      let lastError = null;
+      for (let attempt = 0; attempt < 2 && !data; attempt += 1) {
+        const controller = new AbortController();
+        timer = setTimeout(() => controller.abort(), attempt === 0 ? 9000 : 12000);
+        try {
+          const response = await fetch(endpoint.toString(), {
+            cache: 'no-store',
+            signal: controller.signal,
+            headers: { Accept: 'application/json' }
+          });
+          const rawResponse = await response.text();
+          let parsed = null;
+          try {
+            parsed = JSON.parse(rawResponse);
+          } catch {
+            throw Error(`استجابة الأخبار ليست JSON: ${rawResponse.slice(0, 120)}`);
+          }
+          if (!response.ok || !parsed?.success) throw Error(parsed?.error || `HTTP ${response.status}`);
+          data = parsed;
+        } catch (error) {
+          lastError = error;
+          if (attempt === 0) await new Promise(resolve => setTimeout(resolve, 700));
+        } finally {
+          clearTimeout(timer);
+        }
       }
-      if (!response.ok || !data?.success) throw Error(data?.error || `HTTP ${response.status}`);
+      if (!data) throw lastError || Error('news unavailable');
       try { localStorage.setItem(cacheKey(category, page), JSON.stringify({ savedAt: Date.now(), data })); } catch {}
       if (requestId !== state.requestId || category !== (state.category || '')) return;
       applyPageData(data, page, append);

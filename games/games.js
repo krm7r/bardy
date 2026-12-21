@@ -34,12 +34,20 @@
     el.textContent = String(cards.length);
   });
 
+  // category buttons show how many games each one has
+  catBtns.forEach(btn => {
+    const cat = btn.dataset.cat || 'all';
+    if (cat === 'all') return;
+    const n = cards.filter(c => c.dataset.cat === cat).length;
+    if (!btn.querySelector('[data-cat-count]')) btn.insertAdjacentHTML('beforeend', ` (<span data-cat-count>${n}</span>)`);
+  });
+
   function applyFilters() {
     const q = normAr(searchInput ? searchInput.value : '');
     let visible = 0;
     cards.forEach(card => {
       const catMatch = activeCat === 'all' || card.dataset.cat === activeCat;
-      const text = normAr((card.dataset.title || '') + ' ' + card.textContent);
+      const text = normAr([card.dataset.title, card.querySelector('h2')?.textContent, card.querySelector('.arcade-body p')?.textContent, card.querySelector('.arcade-cat')?.textContent].join(' '));
       const qMatch = !q || text.includes(q);
       const show = catMatch && qMatch;
       card.hidden = !show;
@@ -57,8 +65,7 @@
   });
 
   if (searchInput) {
-    const initialQ = new URLSearchParams(location.search).get('q') || '';
-    if (initialQ) searchInput.value = initialQ;
+    // The games search is separate from the site search: the page's ?q= is not copied into it.
     searchInput.addEventListener('input', applyFilters);
     applyFilters();
   }
@@ -116,6 +123,29 @@
     });
   }
   renderRecent();
+  if (location.hash === '#play') { try { history.replaceState(null, '', location.pathname + location.search); } catch {} }
+
+  let lastOpener = null;
+  let loadTimer = null;
+  let lastRandomUrl = '';
+  function showLoading(url) {
+    clearTimeout(loadTimer);
+    if (!modalLoading) return;
+    modalLoading.hidden = false;
+    modalLoading.textContent = 'جاري تحميل اللعبة...';
+    loadTimer = setTimeout(() => {
+      if (modal.hidden || !modalLoading || modalLoading.hidden) return;
+      modalLoading.textContent = '';
+      const msg = document.createElement('span');
+      msg.textContent = navigator.onLine ? 'تأخر تحميل اللعبة. ' : 'لا يوجد اتصال، واللعبة غير محفوظة أوفلاين. ';
+      const retry = document.createElement('button');
+      retry.type = 'button';
+      retry.className = 'modal-btn';
+      retry.textContent = 'إعادة المحاولة';
+      retry.addEventListener('click', () => { showLoading(url); modalIframe.src = 'about:blank'; setTimeout(() => { modalIframe.src = url; }, 50); });
+      modalLoading.append(msg, retry);
+    }, 15000);
+  }
 
   function openIframeGame(url, name, thumb) {
     if (!modal || !modalIframe) return;
@@ -126,9 +156,11 @@
     const wasHidden = modal.hidden;
     modalTitle.textContent = name || 'اللعبة';
     modalNewTab.href = url;
-    if (modalLoading) modalLoading.hidden = false;
+    lastOpener = document.activeElement;
+    showLoading(url);
     modalIframe.src = url;
     modal.hidden = false;
+    if (wasHidden && modalClose) { try { modalClose.focus(); } catch {} }
     document.body.style.overflow = 'hidden';
     if (wasHidden) {
       try {
@@ -143,8 +175,10 @@
       document.exitFullscreen().catch(() => {});
     }
     modal.hidden = true;
+    clearTimeout(loadTimer);
     if (modalLoading) modalLoading.hidden = true;
     modalIframe.src = 'about:blank';
+    if (lastOpener && lastOpener.focus && document.contains(lastOpener)) { try { lastOpener.focus(); } catch {} }
     document.body.style.overflow = '';
     if (!fromPopState && history.state && history.state.bardyGameModal) {
       try {
@@ -174,6 +208,8 @@
 
   if (modalIframe) {
     modalIframe.addEventListener('load', () => {
+      if (modal && modal.hidden) return;
+      clearTimeout(loadTimer);
       if (modalLoading) modalLoading.hidden = true;
       if (!modal || modal.hidden) return;
       try {
@@ -259,7 +295,9 @@
       const visibleBtns = cards.filter(c => !c.hidden).map(c => c.querySelector('[data-iframe]')).filter(Boolean);
       const pool = visibleBtns.length ? visibleBtns : Array.from(document.querySelectorAll('[data-iframe]'));
       if (!pool.length) return;
-      const pick = pool[Math.floor(Math.random() * pool.length)];
+      const choices = pool.length > 1 ? pool.filter(b => b.dataset.iframe !== lastRandomUrl) : pool;
+      const pick = choices[Math.floor(Math.random() * choices.length)];
+      lastRandomUrl = pick.dataset.iframe;
       openIframeGame(pick.dataset.iframe, pick.dataset.name);
     });
   }

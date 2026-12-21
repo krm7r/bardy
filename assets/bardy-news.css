@@ -265,3 +265,9 @@ button, .search-tab, .home-news-filter, .drawer-link { min-height: 44px; }
   .results-header .top-brand .logo-image{width:100px;height:42px}
   .results-header .mobile-menu-button{inset-inline-start:auto !important;inset-inline-end:12px !important;left:12px !important;right:auto !important;top:9px !important;z-index:61}
 }
+
+/* صفحة إجابات AI: روابط متابعة البحث بدل المعلومات الإضافية غير الدقيقة */
+.ai-continue{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:14px;padding:12px 14px;border:1px solid #e3d9bd;border-radius:16px;background:rgba(255,253,245,.92)}
+.ai-continue>span{flex:1 1 100%;font-weight:700;color:#3b3322;font-size:.95rem}
+.ai-continue a{padding:7px 16px;border-radius:99px;border:1px solid #b9dccd;background:#e6f4ee;color:#087f5b;font-weight:700;text-decoration:none;font-size:.92rem}
+.ai-continue a:hover{background:#087f5b;color:#fff}

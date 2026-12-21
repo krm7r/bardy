@@ -97,3 +97,6 @@ body.night .arcade-dl.is-saved{background:#15362b;border-color:#15a377;color:#8e
   .arcade-dl{padding:6px 8px;font-size:11.5px;border-radius:10px}
 }
 @media(prefers-reduced-motion:reduce){.arcade-card,.arcade-thumb img,.cat-pill,.modal-btn,.portal-random-btn,.arcade-play-badge{transition:none!important}.arcade-card:hover,.arcade-card:hover .arcade-thumb img{transform:none}}
+
+/* the hidden attribute must always win (cards use display:flex, which was overriding it) */
+[hidden]{display:none!important}

@@ -11,8 +11,10 @@ html.bs-nobg .bs-bg{display:none}
 @media(prefers-reduced-motion:reduce){.bs-bg-layer.on{animation:none}.bs-bg-layer{transition:none}}
 
 /* Day & Night themes */
-html[data-theme="day"] body{background:#faf8f2!important;color:#1f2a26!important}
-html[data-theme="day"] body:before{display:none!important}
+/* النهار: نفس الخلفيات المتحركة بإضاءة أفتح. بدون خلفيات (عرض الخلفيات مغلق) يصبح الموقع فاتحًا سادة. */
+html[data-theme="day"]:not(.bs-nobg) .bs-bg:after{background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.08) 30%,rgba(255,255,255,.04) 65%,rgba(255,255,255,.18))}
+html[data-theme="day"].bs-nobg body{background:#faf8f2!important;color:#1f2a26!important}
+html[data-theme="day"].bs-nobg body:before{display:none!important}
 html[data-theme="night"] body{background:#121619!important;color:#e6eaee!important}
 html[data-theme="night"] body:before{display:none!important}
 html[data-theme="night"] .top,

@@ -256,40 +256,71 @@ export async function onRequestGet({ request, env, params }) {
     if (["strict", "moderate", "none"].includes(safeVal)) upstream.searchParams.set("safesearch", safeVal);
   }
   if (path === "news") {
+    const pageSize = Number.parseInt(url.searchParams.get("page_size") || "", 10);
+    if (Number.isFinite(pageSize) && pageSize > 0) upstream.searchParams.set("page_size", String(Math.min(50, pageSize)));
     for (const key of ["category", "source"]) {
       const value = (url.searchParams.get(key) || "").trim();
       if (value.length <= 100) upstream.searchParams.set(key, value);
     }
   }
 
-  try {
-    const response = await fetch(upstream, {
-      method: "GET",
-      headers: { Accept: "application/json", ...(env.LEEG_KEY ? { "X-Bardy-Key": env.LEEG_KEY } : {}) },
-      cf: { cacheTtl: 300 },
-    });
-    const body = await response.text();
-    let output = body;
+  const edgeCache = typeof caches !== "undefined" ? caches.default : null;
+  const staleKey = new Request(`https://stale.bardy.invalid/${encodeURIComponent(upstream.pathname + upstream.search)}`);
+
+  // Two attempts with a timeout. Failures are never cached at the edge (cacheTtlByStatus), so one bad
+  // answer from the search service can't keep "load failed" on screen for five minutes.
+  let response = null;
+  let body = "";
+  let lastError = null;
+  for (let attempt = 0; attempt < 2 && !(response && response.ok); attempt += 1) {
+    try {
+      response = await fetch(upstream, {
+        method: "GET",
+        headers: { Accept: "application/json", ...(env.LEEG_KEY ? { "X-Bardy-Key": env.LEEG_KEY } : {}) },
+        cf: { cacheTtl: 300, cacheTtlByStatus: { "200-299": 300, "400-599": 0 } },
+        signal: AbortSignal.timeout(attempt === 0 ? 9000 : 12000),
+      });
+      body = await response.text();
+    } catch (error) {
+      lastError = error;
+      response = null;
+    }
+  }
+
+  if (response && response.ok) {
+    let output;
     try {
       output = JSON.stringify(filterPayload(JSON.parse(body)));
     } catch {
-      output = JSON.stringify({
-        success: false,
-        error: response.ok
-          ? "Invalid search service response"
-          : "Search service returned a non-JSON error",
-      });
+      output = null;
     }
-    return new Response(output, {
-      status: response.ok ? response.status : 502,
-      headers: headers(request, {
-        "Cache-Control": response.ok ? "public, max-age=300, s-maxage=300" : "no-store",
-      }),
-    });
-  } catch (error) {
-    console.error("worker_proxy_error", error instanceof Error ? error.message : String(error));
-    return json(request, { success: false, error: "Search service is temporarily unavailable" }, 502);
+    if (output) {
+      const ok = new Response(output, {
+        status: response.status,
+        headers: headers(request, { "Cache-Control": "public, max-age=300, s-maxage=300" }),
+      });
+      if (edgeCache && JSON.parse(output)?.success !== false) {
+        // keep the last good copy for an hour, to use if the search service is down later
+        const copy = new Response(output, { headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=3600" } });
+        try { await edgeCache.put(staleKey, copy); } catch { /* ignore */ }
+      }
+      return ok;
+    }
   }
+
+  if (edgeCache) {
+    try {
+      const stale = await edgeCache.match(staleKey);
+      if (stale) {
+        return new Response(await stale.text(), {
+          status: 200,
+          headers: headers(request, { "Cache-Control": "no-store", "X-Bardy-Stale": "1" }),
+        });
+      }
+    } catch { /* ignore */ }
+  }
+  console.error("worker_proxy_error", lastError instanceof Error ? lastError.message : `status ${response ? response.status : "none"}`);
+  return json(request, { success: false, error: "Search service is temporarily unavailable" }, 502);
 }
 
 export async function onRequest({ request }) {
