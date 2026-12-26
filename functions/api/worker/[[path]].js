@@ -96,7 +96,7 @@ function headers(request, extra = {}) {
   return result;
 }
 
-function isFrontendRequest(request) {
+export function isFrontendRequest(request) {
   const origin = request.headers.get("Origin");
   const referer = request.headers.get("Referer") || "";
   const fetchSite = request.headers.get("Sec-Fetch-Site") || "";
@@ -106,7 +106,7 @@ function isFrontendRequest(request) {
   return !origin && refererOk && (!fetchSite || fetchSite === "same-origin");
 }
 
-function json(request, value, status = 200, extra = {}) {
+export function json(request, value, status = 200, extra = {}) {
   return new Response(JSON.stringify(value), {
     status,
     headers: headers(request, extra),
@@ -117,7 +117,7 @@ function clientKey(request) {
   return request.headers.get("CF-Connecting-IP") || "anonymous";
 }
 
-function isRateLimited(request) {
+export function isRateLimited(request) {
   const now = Date.now();
   if (requestCounts.size > 5000) {
     for (const [key, value] of requestCounts) {
@@ -154,10 +154,10 @@ function filterPayload(value) {
     if (Array.isArray(result[key])) result[key] = filterPayload(result[key]);
     else if (result[key] && typeof result[key] === "object") result[key] = filterPayload(result[key]);
   }
-  if (isBlocked(result.answer) || isBlocked(result.text)) {
-    if ("answer" in result) result.answer = "";
-    if ("text" in result) result.text = "";
-    if ("description" in result) result.description = "";
+  if (isBlocked(result.answer) || isBlocked(result.text) || isBlocked(result.title) || isBlocked(result.snippet)) {
+    for (const field of ["answer", "text", "description", "title", "snippet", "summary", "content"]) {
+      if (field in result) result[field] = "";
+    }
   }
   return result;
 }
@@ -175,6 +175,8 @@ function validateQuery(url, path) {
       const base = (url.searchParams.get("base") || "").trim();
       const quotes = (url.searchParams.get("quotes") || "").trim();
       if (base.length > 20 || quotes.length > 200) return "Currency parameters are too long";
+      if (base && !/^[A-Za-z0-9]+$/.test(base)) return "Invalid base currency";
+      if (quotes && !/^[A-Za-z0-9,\s]+$/.test(quotes)) return "Invalid quote currencies";
       return { service, base, quotes };
     }
     if (service === "prayer") {
@@ -182,6 +184,14 @@ function validateQuery(url, path) {
       const lat = (url.searchParams.get("lat") || "").trim();
       const lng = (url.searchParams.get("lng") || "").trim();
       if (city.length > 200 || lat.length > 32 || lng.length > 32) return "Prayer parameters are too long";
+      if (lat) {
+        const nLat = Number(lat);
+        if (!Number.isFinite(nLat) || nLat < -90 || nLat > 90) return "Invalid latitude";
+      }
+      if (lng) {
+        const nLng = Number(lng);
+        if (!Number.isFinite(nLng) || nLng < -180 || nLng > 180) return "Invalid longitude";
+      }
       return { service, city, lat, lng };
     }
   }
@@ -234,7 +244,7 @@ export async function onRequestGet({ request, env, params }) {
   // /search/web when LEEG_URL was configured with /search by mistake.
   const configuredPath = upstream.pathname.replace(/\/+$/, "");
   const basePath = configuredPath.replace(
-    /\/(?:search|all|web|answers|info|images|videos|news|events)$/i,
+    /\/(?:search|all|web|answers|info|images|videos|news|events|app\/(?:weather|currencies|prayer))$/i,
     "",
   );
   upstream.pathname = `${basePath}/${path}`;
@@ -259,8 +269,8 @@ export async function onRequestGet({ request, env, params }) {
     const pageSize = Number.parseInt(url.searchParams.get("page_size") || "", 10);
     if (Number.isFinite(pageSize) && pageSize > 0) upstream.searchParams.set("page_size", String(Math.min(50, pageSize)));
     for (const key of ["category", "source"]) {
-      const value = (url.searchParams.get(key) || "").trim();
-      if (value.length <= 100) upstream.searchParams.set(key, value);
+      const value = (url.searchParams.get(key) || "").replace(/[\u0000-\u001F\u007F]/g, "").trim();
+      if (value && value.length <= 100) upstream.searchParams.set(key, value);
     }
   }
 
@@ -288,10 +298,13 @@ export async function onRequestGet({ request, env, params }) {
   }
 
   if (response && response.ok) {
-    let output;
+    let filtered = null;
+    let output = null;
     try {
-      output = JSON.stringify(filterPayload(JSON.parse(body)));
+      filtered = filterPayload(JSON.parse(body));
+      output = JSON.stringify(filtered);
     } catch {
+      filtered = null;
       output = null;
     }
     if (output) {
@@ -299,7 +312,7 @@ export async function onRequestGet({ request, env, params }) {
         status: response.status,
         headers: headers(request, { "Cache-Control": "public, max-age=300, s-maxage=300" }),
       });
-      if (edgeCache && JSON.parse(output)?.success !== false) {
+      if (edgeCache && filtered?.success !== false) {
         // keep the last good copy for an hour, to use if the search service is down later
         const copy = new Response(output, { headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=3600" } });
         try { await edgeCache.put(staleKey, copy); } catch { /* ignore */ }

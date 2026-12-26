@@ -62,8 +62,52 @@
       // Convert percentage expressions: A + B% -> A + (A * B / 100), standalone B% -> (B / 100)
       let expr = raw.replace(/(\d+(?:\.\d+)?)\s*([+\-])\s*(\d+(?:\.\d+)?)%/g, (_, a, op, b) => `${a}${op}(${a}*${b}/100)`);
       expr = expr.replace(/(\d+(?:\.\d+)?)%/g, '($1/100)');
-      const answer = Function(`"use strict"; return (${expr})`)();
-      if (!Number.isFinite(answer)) throw new Error('تعذر حساب العملية');
+      const s = expr.replace(/\s+/g, '');
+      let pos = 0;
+      const parseExpr = () => {
+        let v = parseTerm();
+        while (pos < s.length && (s[pos] === '+' || s[pos] === '-')) {
+          const op = s[pos++];
+          const r = parseTerm();
+          v = op === '+' ? v + r : v - r;
+        }
+        return v;
+      };
+      const parseTerm = () => {
+        let v = parseFactor();
+        while (pos < s.length && (s[pos] === '*' || s[pos] === '/')) {
+          const op = s[pos++];
+          const r = parseFactor();
+          if (op === '/') {
+            if (r === 0) throw new Error('لا يمكن القسمة على صفر');
+            v = v / r;
+          } else {
+            v = v * r;
+          }
+        }
+        return v;
+      };
+      const parseFactor = () => {
+        if (s[pos] === '+') { pos++; return parseFactor(); }
+        if (s[pos] === '-') { pos++; return -parseFactor(); }
+        if (s[pos] === '(') {
+          pos++;
+          const v = parseExpr();
+          if (s[pos] !== ')') throw new Error('أقواس غير متوازنة');
+          pos++;
+          return v;
+        }
+        const start = pos;
+        let hasDot = false;
+        while (pos < s.length && ((s[pos] >= '0' && s[pos] <= '9') || (s[pos] === '.' && !hasDot))) {
+          if (s[pos] === '.') hasDot = true;
+          pos++;
+        }
+        if (pos === start || (pos === start + 1 && s[start] === '.')) throw new Error('صيغة حسابية غير صحيحة');
+        return Number(s.slice(start, pos));
+      };
+      const answer = parseExpr();
+      if (pos !== s.length || !Number.isFinite(answer)) throw new Error('تعذر حساب العملية');
       return String(Number(answer.toFixed(10)));
     };
 

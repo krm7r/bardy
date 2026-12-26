@@ -1020,10 +1020,6 @@ html[data-theme="night"] .ev-prayer-item strong{color:#e6eaee}
 html[data-theme="night"] .ev-prayer-item.is-next{background:#183027;border-color:#2c6651}
 html[data-theme="night"] .ev-prayer-item.is-next span,html[data-theme="night"] .ev-prayer-item.is-next strong{color:#4ecda4}
 html[data-theme="night"] .ev-cal-section{border-color:#2c343b}
-
-body[data-tab-type="local"] .media-stack .media-card{padding:12px 14px}
-
-
 /* All-tab content blocks: keep web, images, videos and news visually distinct. */
 .all-stack {
   display: grid;
@@ -1103,3 +1099,81 @@ body[data-tab-type="local"] .media-stack .media-card{padding:12px 14px}
 .ai-continue>span{flex:1 1 100%;font-weight:700;color:#3b3322;font-size:.95rem}
 .ai-continue a{padding:7px 16px;border-radius:99px;border:1px solid #b9dccd;background:#e6f4ee;color:#087f5b;font-weight:700;text-decoration:none;font-size:.92rem}
 .ai-continue a:hover{background:#087f5b;color:#fff}
+
+/* === Overflow & Card Containment Fix === */
+.results-main,
+.result-list,
+.result-section,
+.web-stack,
+.news-stack,
+.media-stack,
+.all-results-col,
+.all-stack,
+.all-block,
+.all-h-strip,
+.all-news-list,
+.all-news-item,
+.all-news-copy,
+.smart-tool-card,
+.smart-tool-head,
+.smart-calc-row,
+.answer-card,
+.web-ai-overview-slot,
+.ev-panel,
+.event-card,
+.result,
+.news-card,
+.media-card {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.result h2,
+.result p,
+.news-card h3,
+.news-card p,
+.all-news-copy h3,
+.all-news-meta,
+.smart-calc-expr,
+.smart-tool-title,
+.event-copy h3,
+.event-copy p {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+.all-h-strip {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.all-stack {
+  gap: 16px;
+}
+.all-block,
+.all-block:first-child {
+  padding: 14px 16px;
+  border: 1px solid #e3ded1;
+  border-radius: 16px;
+}
+.all-block-head {
+  gap: 10px;
+  margin-bottom: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(184, 134, 43, .16);
+}
+@media (max-width: 650px) {
+  .all-block,
+  .all-block:first-child {
+    padding: 12px;
+    border-radius: 14px;
+  }
+  .smart-tool-head {
+    flex-wrap: wrap;
+  }
+  .smart-calc-row {
+    flex-wrap: wrap;
+  }
+}
+
+/* Security & RTL/Bidi polish */
+.answer-card-body code,.result code,.result-snippet code{direction:ltr;unicode-bidi:isolate;display:inline-block}

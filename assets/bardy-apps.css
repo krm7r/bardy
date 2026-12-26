@@ -26,3 +26,5 @@ footer{min-height:58px;display:flex;align-items:center;justify-content:space-bet
 footer a{color:#087f5b;text-decoration:none;font-weight:700}
 footer a:hover{text-decoration:underline}
 @media(max-width:650px){.top{height:54px;padding:0 14px}.top-brand .logo-image{width:112px;height:38px}footer{padding:12px 14px;flex-direction:column;align-items:flex-start;gap:8px}}
+
+#rates-filter{box-sizing:border-box;max-width:100%;padding-inline:14px}

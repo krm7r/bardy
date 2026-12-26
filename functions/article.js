@@ -28,11 +28,16 @@ function first150(value) {
 
 export async function onRequest({ request }) {
   const url = new URL(request.url);
-  const title = url.searchParams.get("title") || "الأخبار على بردي";
+  const title = (url.searchParams.get("title") || "الأخبار على بردي").replace(/[\u0000-\u001F\u007F]/g, "").replace(/\s+/g, " ").trim().slice(0, 140) || "الأخبار على بردي";
   const description = first150(url.searchParams.get("description") || url.searchParams.get("text")) || "استكشف أحدث الأخبار عبر بردي.";
   const image = externalUrl(url.searchParams.get("image")) || FALLBACK_IMAGE;
-  const canonical = `${url.origin}${url.pathname}${url.search}`;
-  const source = externalUrl(url.searchParams.get("url"));
+  const safeParams = new URLSearchParams();
+  for (const key of ["title", "description", "text", "image", "url", "source", "published_at", "category", "id", "slug"]) {
+    const val = url.searchParams.get(key);
+    if (val) safeParams.set(key, val.slice(0, 500));
+  }
+  const qs = safeParams.toString();
+  const canonical = `${url.origin}${url.pathname}${qs ? `?${qs}` : ""}`;
   const articleJson = JSON.stringify({
     "@context": "https://schema.org",
     "@type": "NewsArticle",
@@ -52,9 +57,9 @@ export async function onRequest({ request }) {
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="icon" href="/assets/favicon.png" sizes="64x64" type="image/png">
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
-  <link rel="stylesheet" href="/assets/bardy-article.css?v=article-news-v2">
-  <link rel="stylesheet" href="/assets/bardy-shell.css?v=shell-5">
-  <link rel="stylesheet" href="/assets/bardy-ui.css?v=ui-3">
+  <link rel="stylesheet" href="/assets/bardy-article.css?v=article-news-v1">
+  <link rel="stylesheet" href="/assets/bardy-shell.css?v=fix-news-2">
+  <link rel="stylesheet" href="/assets/bardy-ui.css?v=ui-4">
   <title>${esc(title)} — بردي</title>
   <meta name="description" content="${esc(description)}">
   <link rel="canonical" href="${esc(canonical)}">
@@ -80,8 +85,16 @@ export async function onRequest({ request }) {
   <header class="article-header"><a class="article-brand" href="/" aria-label="العودة إلى الرئيسية"><img src="/assets/bardy-logo.webp" alt="بردي"></a><a class="article-back" href="/news">كل الأخبار</a></header>
   <main class="article-page" id="articleApp"><div class="article-loading">جارٍ تجهيز الخبر…</div></main>
   <footer><span>بردي — محرك البحث المصري</span><span><a href="/">العودة إلى البحث</a> · <a href="/privacy">الخصوصية</a> · <a href="/terms">الشروط</a> · <a href="/contact">التواصل</a></span></footer>
-  <script src="/assets/bardy-article.js?v=article-news-share-v1"></script>
-  <script src="/assets/bardy-shell.js?v=shell-5"></script>
+  <script src="/assets/bardy-article.js?v=article-v4"></script>
+  <script src="/assets/bardy-shell.js?v=fix-3"></script>
 </body>
-</html>`, { headers: { "Content-Type": "text/html; charset=UTF-8", "Cache-Control": "public, max-age=60, s-maxage=300" } });
+</html>`, { headers: {
+    "Content-Type": "text/html; charset=UTF-8",
+    "Cache-Control": "public, max-age=60, s-maxage=300",
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Referrer-Policy": "strict-origin-when-cross-origin",
+    "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+    "Content-Security-Policy": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; connect-src 'self'; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+  } });
 }

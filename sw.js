@@ -3,7 +3,7 @@
    • /sw.js?mode=app  — the INSTALLED app. Saves every page, asset and game so the whole app works offline.
    • /sw.js           — a normal browser visit. Stores nothing (it keeps the site installable, serves games the
                         visitor chose to save, and removes offline copies left behind by older versions). */
-const VERSION = 'bardy-shell-v68-offline';
+const VERSION = 'bardy-shell-v74-audit';
 const OFFLINE_GAMES_CACHE = 'bardy-games-offline-v1';
 const APP_MODE = new URL(self.location.href).searchParams.get('mode') === 'app';
 
@@ -11,17 +11,17 @@ const SHELL = [
   '/', '/404.html', '/about.html',
   '/ai.html', '/all.html', '/article.html',
   '/contact.html', '/events.html', '/help.html',
-  '/images.html', '/index.html', '/local.html',
+  '/images.html', '/index.html',
   '/news.html', '/privacy.html', '/radio.html',
   '/results.html', '/sitemap.html', '/terms.html',
   '/updates.html', '/videos.html', '/web.html',
   '/tools/calc.html', '/tools/currencies.html', '/tools/weather.html',
   '/games/index.html', '/games/games.js', '/games/games.css',
   '/games/thumbs/bazbooz.webp', '/games/thumbs/guard.webp', '/games/thumbs/hairline.webp',
-  '/games/thumbs/hill-climb.webp', '/games/thumbs/hole-swallow.webp', '/games/thumbs/memory.webp',
+  '/games/thumbs/hill-climb.webp', '/games/thumbs/hole-swallow.webp',
   '/games/thumbs/metro-rush.webp', '/games/thumbs/mini-world.webp', '/games/thumbs/neon-run.webp',
-  '/games/thumbs/stickman-fort.webp', '/games/thumbs/trivia.webp', '/games/thumbs/watermelon.webp',
-  '/games/thumbs/xo.webp', '/manifest.webmanifest', '/suggestions.json',
+  '/games/thumbs/stickman-fort.webp', '/games/thumbs/watermelon.webp',
+  '/manifest.webmanifest', '/suggestions.json',
   '/assets/apple-touch-icon.png', '/assets/bardy-apps.css', '/assets/bardy-apps.js',
   '/assets/bardy-article.css', '/assets/bardy-article.js', '/assets/bardy-content.css',
   '/assets/bardy-feed.css', '/assets/bardy-feed.js', '/assets/bardy-home.css',
@@ -32,7 +32,7 @@ const SHELL = [
   '/assets/bardy-ui.css', '/assets/favicon.png', '/assets/flag-search-logo.webp',
   '/assets/icon-192.png', '/assets/icon-512.png', '/assets/news-placeholder.svg',
   '/assets/papyrus-light.webp', '/assets/site-placeholder.svg', '/assets/bg/CREDITS.md',
-  '/assets/bg/backgrounds.json', '/assets/bg/photos/.gitkeep', '/assets/bg/photos/abu-simbel-1.webp',
+  '/assets/bg/backgrounds.json', '/assets/bg/photos/abu-simbel-1.webp',
   '/assets/bg/photos/giza-1.webp', '/assets/bg/photos/karnak-1.webp', '/assets/bg/photos/luxor-1.webp',
   '/assets/bg/photos/nile-1.webp', '/assets/bg/photos/philae-1.webp', '/assets/bg/photos/sphinx-1.webp',
 ];

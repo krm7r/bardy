@@ -271,3 +271,27 @@ button, .search-tab, .home-news-filter, .drawer-link { min-height: 44px; }
 .ai-continue>span{flex:1 1 100%;font-weight:700;color:#3b3322;font-size:.95rem}
 .ai-continue a{padding:7px 16px;border-radius:99px;border:1px solid #b9dccd;background:#e6f4ee;color:#087f5b;font-weight:700;text-decoration:none;font-size:.92rem}
 .ai-continue a:hover{background:#087f5b;color:#fff}
+
+/* === News Header Spacing & Overflow Containment Fix === */
+.results-main,
+.result-list,
+.result-section,
+.news-stack,
+.news-card,
+.news-card-body {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.news-card h3,
+.news-card p,
+.result h2,
+.result p {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+@media (min-width: 821px) {
+  .results-header {
+    padding-inline-start: 164px !important;
+  }
+}

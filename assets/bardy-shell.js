@@ -294,7 +294,7 @@
     const k = e.target.dataset.bs; if (!k) return;
     st[k] = e.target.type === 'checkbox' ? e.target.checked : Number(e.target.value); save();
     if (k === 'radioShow') { radio.hidden = !st.radioShow;
-    const radioSec = $('[data-radio-section]', side); if (radioSec) radioSec.hidden = !st.radioShow; const rs = $('[data-radio-section]', side); if (rs) rs.hidden = !st.radioShow; }
+    const radioSec = $('[data-radio-section]', side); if (radioSec) radioSec.hidden = !st.radioShow; }
     if (k === 'bgShow') { applyBgVisibility(); restartBgTimer(); }
     if (k === 'bgAuto' || k === 'bgInterval') restartBgTimer();
     if (k === 'safeSearch') toast(st.safeSearch ? 'تم تفعيل البحث الآمن' : 'تم إيقاف البحث الآمن');
