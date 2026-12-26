@@ -97,7 +97,7 @@
 يستخدم وسيط Pages المتغيرين السريين التاليين للاتصال بعامل البحث:
 
 ```text
-LEEG_URL=https://leeg.egmsr.workers.dev
+LEEG_URL=https://leeg،..............
 LEEG_KEY=<قيمة GATEWAY_KEY الخاصة بعامل leeg>
 ```
 
