@@ -525,6 +525,7 @@ html[data-theme="night"] .home-news-icon-btn {
 }
 .feed-match-row.is-live .feed-match-mid { background: rgba(220, 38, 38, .14); }
 .feed-match-mid strong { display: block; font-size: 10.5px; color: #056044; white-space: nowrap; }
+.feed-match-mid strong.feed-match-score { display: inline-flex; align-items: center; justify-content: center; gap: 3px; direction: rtl; unicode-bidi: isolate; font-variant-numeric: tabular-nums; }
 .feed-match-row.is-live .feed-match-mid strong { color: #b91c1c; }
 .feed-match-mid small { display: block; font-size: 8.5px; color: #495751; font-weight: 700; white-space: nowrap; }
 .feed-match-live-pill {

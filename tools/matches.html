@@ -17,6 +17,7 @@
     .mt-wrap button,.mt-wrap select,.mt-wrap input{font-family:inherit}
     .mt-wrap button,.mt-wrap select{cursor:pointer}
     .mt-num{font-variant-numeric:tabular-nums}
+    .mt-score-bidi{display:inline-flex;align-items:center;justify-content:center;gap:4px;direction:rtl;unicode-bidi:isolate}
 
     /* Top Banner — Bardy Papyrus Identity */
     .mt-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;margin-bottom:18px;padding:22px 24px;border-radius:26px;border:1px solid rgba(234,223,191,.95);background:linear-gradient(135deg,rgba(255,253,245,.97),rgba(246,239,215,.92));box-shadow:0 14px 36px rgba(38,28,12,.11)}
@@ -997,7 +998,7 @@
             </div>
             <div class="mt-score-box">
               ${hasScore(m)
-                ? `<div class="mt-score mt-num">${m.homeScore} - ${m.awayScore}</div><div class="mt-subtime">${esc(fmtTime(m.start))}</div>`
+                ? `<div class="mt-score mt-num mt-score-bidi" dir="rtl"><span>${m.homeScore}</span><span>-</span><span>${m.awayScore}</span></div><div class="mt-subtime">${esc(fmtTime(m.start))}</div>`
                 : `<div class="mt-kick">${esc(fmtTime(m.start))}</div><div class="mt-subtime">بتوقيت القاهرة</div>`}
             </div>
             <div class="mt-team${fin && m.awayScore < m.homeScore ? " is-dim" : ""}">
@@ -1055,7 +1056,7 @@
               <div class="mt-hero-side">${badgeHtml(hero.home, "mt-sz-lg")}<span class="mt-hero-team">${esc(hero.home.ar)}</span></div>
               <div class="mt-hero-mid">
                 ${hasScore(hero)
-                  ? `<div class="mt-hero-score mt-num">${hero.homeScore} - ${hero.awayScore}</div>`
+                  ? `<div class="mt-hero-score mt-num mt-score-bidi" dir="rtl"><span>${hero.homeScore}</span><span>-</span><span>${hero.awayScore}</span></div>`
                   : `<div class="mt-hero-time">${esc(fmtTime(hero.start))}</div><div class="mt-hero-day">${esc(dayLabel(hero.start))}</div>`}
               </div>
               <div class="mt-hero-side">${badgeHtml(hero.away, "mt-sz-lg")}<span class="mt-hero-team">${esc(hero.away.ar)}</span></div>
@@ -1085,7 +1086,7 @@
             <div class="mt-modal-head">${statusPillHtml(m)}<button type="button" id="modal-close-btn" class="mt-modal-close" aria-label="إغلاق">✕</button></div>
             <div class="mt-modal-teams">
               <div class="mt-modal-team">${badgeHtml(m.home, "mt-sz-md")}<span>${esc(m.home.ar)}</span></div>
-              <div class="mt-modal-score mt-num">${hasScore(m) ? `${m.homeScore} - ${m.awayScore}` : "×"}</div>
+              <div class="mt-modal-score mt-num mt-score-bidi" dir="rtl">${hasScore(m) ? `<span>${m.homeScore}</span><span>-</span><span>${m.awayScore}</span>` : "×"}</div>
               <div class="mt-modal-team">${badgeHtml(m.away, "mt-sz-md")}<span>${esc(m.away.ar)}</span></div>
             </div>
             ${m.penalties ? `<p class="mt-pen">${esc(m.penalties)}</p>` : ""}

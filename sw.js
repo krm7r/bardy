@@ -3,7 +3,7 @@
    • /sw.js?mode=app  — the INSTALLED app. Saves every page, asset and game so the whole app works offline.
    • /sw.js           — a normal browser visit. Stores nothing (it keeps the site installable, serves games the
                         visitor chose to save, and removes offline copies left behind by older versions). */
-const VERSION = 'bardy-shell-v75-matches';
+const VERSION = 'bardy-shell-v76-score-prayer';
 const OFFLINE_GAMES_CACHE = 'bardy-games-offline-v1';
 const APP_MODE = new URL(self.location.href).searchParams.get('mode') === 'app';
 

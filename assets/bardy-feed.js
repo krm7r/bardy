@@ -237,11 +237,11 @@
     const wrapsTomorrow = nextIdx === -1;
     if (wrapsTomorrow) nextIdx = 0;
     const next = prayersOnly[nextIdx];
-    const afterNext = prayersOnly[(nextIdx + 1) % prayersOnly.length];
     const diffMin = wrapsTomorrow ? (24 * 60 - nowMin + next.minutes) : (next.minutes - nowMin);
     const dh = Math.floor(diffMin / 60), dm = diffMin % 60;
     const rem = dh > 0 ? `بعد ${dh} س و ${dm} د` : `بعد ${dm} دقيقة`;
     const srcNote = isOfficial ? (apiData?.source === 'aladhan' ? 'المساحة المصرية' : 'أوقاف مصر') : 'حساب فلكي';
+    const gridHtml = list.map(p => `<div class="feed-prayer-cell${p.key === next.key ? ' is-next' : ''}"><span>${esc(p.name)}</span><strong>${esc(p.label)}</strong></div>`).join('');
     const offlineOverlay = (state.smartData.prayerFailed && !apiData)
       ? `<div class="feed-offline-overlay" role="status"><span class="feed-offline-ico">📡</span><strong>لا يوجد إنترنت</strong><button class="feed-smart-btn primary" type="button" data-refresh-prayer>إعادة المحاولة</button></div>`
       : '';
@@ -251,7 +251,7 @@
         <div class="feed-smart-head"><span class="feed-smart-badge">🕌 الصلاة القادمة</span><span class="feed-smart-badge">${esc(cityObj.ar)}</span></div>
         <div class="feed-prayer-hero"><strong>${esc(next.name)}</strong><span>${esc(next.label)}</span></div>
         <p class="feed-smart-sub">${esc(rem)} · ${esc(srcNote)}</p>
-        <div class="feed-prayer-next-row"><span>يليها: ${esc(afterNext.name)}</span><strong>${esc(afterNext.label)}</strong></div>
+        <div class="feed-prayer-grid">${gridHtml}</div>
         <div class="feed-smart-actions"><a class="feed-smart-btn primary" href="/all?q=${encodeURIComponent('مواقيت الصلاة')}">كل المواقيت</a></div>
       </div>${offlineOverlay}
     </aside>`;
@@ -561,9 +561,9 @@
         const isLive = m.status === 'live';
         const isFin = m.status === 'finished' && m.homeScore !== null && m.awayScore !== null;
         const mid = isLive
-          ? `<strong>${m.homeScore ?? 0}-${m.awayScore ?? 0}</strong><small>${esc(m.clock || 'مباشر')}</small>`
+          ? `<strong class="feed-match-score" dir="rtl"><span>${m.homeScore ?? 0}</span><span class="feed-match-sep">-</span><span>${m.awayScore ?? 0}</span></strong><small>${esc(m.clock || 'مباشر')}</small>`
           : isFin
-          ? `<strong>${m.homeScore}-${m.awayScore}</strong><small>انتهت</small>`
+          ? `<strong class="feed-match-score" dir="rtl"><span>${m.homeScore}</span><span class="feed-match-sep">-</span><span>${m.awayScore}</span></strong><small>انتهت</small>`
           : `<strong>${esc(mtFmtTime(m.start))}</strong><small>${esc(mtDayTag(m.start))}</small>`;
         return `<a class="feed-match-row${isLive ? ' is-live' : ''}" href="/tools/matches">
           <div class="feed-match-side is-home"><span class="feed-match-name">${esc(m.home.ar)}</span>${mtBadgeHtml(m.home)}</div>
