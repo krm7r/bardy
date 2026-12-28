@@ -221,6 +221,26 @@
     html[data-theme="night"] .mt-pill.live{background:rgba(239,68,68,.24);color:#fca5a5}
     html[data-theme="night"] .mt-pill.finished{background:rgba(148,163,184,.2);color:#cbd5e1}
     html[data-theme="night"] .mt-pill.upcoming{background:rgba(78,205,164,.16);color:#4ecda4}
+
+    /* Solid Papyrus Surface Panel (guarantees crisp contrast over dark rotating photos!) */
+    .mt-surface{margin-top:18px;padding:18px 20px 22px;border-radius:24px;border:1px solid rgba(234,223,191,.96);background:rgba(255,253,245,.96);box-shadow:0 16px 38px rgba(24,18,8,.22);color:#202124}
+    .mt-surface .mt-tabs-wrap{margin-top:0}
+    .mt-surface .mt-foot{margin-top:22px;padding-top:14px;border-top:1px solid #dfd3b5;color:#5c6560}
+    .mt-surface .mt-group-title{color:#174f3d}
+    .mt-surface .mt-group-count{color:#5c6560}
+    .mt-surface .mt-tab{color:#49524e}
+    .mt-surface .mt-tab.is-active{color:#087f5b;border-bottom-color:#087f5b}
+    .mt-surface .mt-table-head h2{color:#3f3010}
+    .mt-surface .mt-disclaimer{color:#5c6560}
+    html[data-theme="night"] .mt-surface{background:#1b2024;border-color:#303941;color:#e6eaee;box-shadow:0 16px 38px rgba(0,0,0,.45)}
+    html[data-theme="night"] .mt-surface .mt-group-title,html[data-theme="night"] .mt-surface .mt-table-head h2{color:#4ecda4}
+    html[data-theme="night"] .mt-surface .mt-group-count,html[data-theme="night"] .mt-surface .mt-disclaimer,html[data-theme="night"] .mt-surface .mt-foot{color:#aeb7bf}
+    html[data-theme="night"] .mt-surface .mt-tab{color:#aeb7bf}
+    html[data-theme="night"] .mt-surface .mt-tab.is-active{color:#4ecda4;border-bottom-color:#4ecda4}
+    @media(max-width:600px){.mt-surface{padding:14px 12px 18px;border-radius:18px}}
+    .mt-icon-btn{min-height:38px!important;height:38px!important;width:38px!important;padding:0!important}
+    .mt-round-btn{min-height:38px!important;height:38px!important;width:38px!important;padding:0!important}
+    .mt-modal-close{min-height:34px!important;height:34px!important;width:34px!important;padding:0!important}
   </style>
   <script src="/assets/bardy-pwa.js?v=pwa-1" defer></script>
 </head>
@@ -262,6 +282,7 @@
     <div id="banners" class="mt-banners"></div>
     <div id="hero-container"></div>
 
+    <div class="mt-surface">
     <nav class="mt-tabs-wrap" aria-label="أقسام الماتشات">
       <div id="tabs-bar" class="mt-tabs"></div>
     </nav>
@@ -282,6 +303,7 @@
     <div class="mt-foot">
       <p id="updated-at-text"></p>
       <p>البيانات من TheSportsDB (الدوري المصري) و ESPN (أفريقيا والمنتخب). النتائج المباشرة قد تتأخر قليلًا عن الملعب.</p>
+    </div>
     </div>
   </main>
 
@@ -663,7 +685,7 @@
         if (matches.every((m) => m.status === "finished")) return 24 * HOUR;
         const future = matches.filter((m) => m.start > now).map((m) => m.start);
         if (!future.length) return 2 * HOUR;
-        return Math.min(...future) - now < DAY ? 5 * 60_000 : 2 * HOUR;
+        return Math.min(...future) - now < DAY ? 3 * HOUR : 3 * HOUR;
       }
 
       function cachedRound(seasonLabel, round) {
@@ -753,7 +775,7 @@
         const now = Date.now();
         if (c && !force) {
           const hot = c.v.some((m) => m.status !== "finished" && now > m.start - 600_000 && now < m.start + 4 * HOUR);
-          if (now - c.t < (hot ? 40_000 : 30 * 60_000)) return c.v;
+          if (now - c.t < (hot ? 40_000 : 3 * HOUR)) return c.v;
         }
         try {
           const data = await getScoreboard(l.slug, year);

@@ -32,7 +32,7 @@
     hasMore: false,
     loading: false,
     requestId: 0,
-    smartData: { weather: null, currencies: null, prayer: null, prayerCity: null, matches: null, matchesFailed: false, matchesUpdatedAt: null, matchesLoading: false },
+    smartData: { weather: null, currencies: null, prayer: null, prayerCity: null, prayerFailed: false, prayerLoading: false, matches: null, matchesFailed: false, matchesUpdatedAt: null, matchesLoading: false },
     observer: null
   };
 
@@ -233,47 +233,102 @@
       if (parsed.filter(Boolean).length === 6) { list = parsed; isOfficial = true; }
     }
     const prayersOnly = list.filter(p => p.key !== 'sunrise');
-    let next = prayersOnly.find(p => p.minutes > nowMin);
-    const diffMin = next ? next.minutes - nowMin : (24 * 60 - nowMin + prayersOnly[0].minutes);
-    if (!next) next = prayersOnly[0];
+    let nextIdx = prayersOnly.findIndex(p => p.minutes > nowMin);
+    const wrapsTomorrow = nextIdx === -1;
+    if (wrapsTomorrow) nextIdx = 0;
+    const next = prayersOnly[nextIdx];
+    const afterNext = prayersOnly[(nextIdx + 1) % prayersOnly.length];
+    const diffMin = wrapsTomorrow ? (24 * 60 - nowMin + next.minutes) : (next.minutes - nowMin);
     const dh = Math.floor(diffMin / 60), dm = diffMin % 60;
     const rem = dh > 0 ? `بعد ${dh} س و ${dm} د` : `بعد ${dm} دقيقة`;
-    const srcNote = isOfficial ? 'أوقاف مصر' : 'حساب فلكي';
-    return `<aside class="feed-smart-card is-prayer" data-smart-card="prayer">
-      <div class="feed-smart-head"><span class="feed-smart-badge">🕌 الصلاة القادمة</span><span class="feed-smart-badge">${esc(cityObj.ar)}</span></div>
-      <div class="feed-prayer-hero"><strong>${esc(next.name)}</strong><span>${esc(next.label)}</span></div>
-      <p class="feed-smart-sub">${esc(rem)} · ${esc(srcNote)}</p>
-      <div class="feed-prayer-grid">${list.map(p => `<div class="feed-prayer-cell${p.key === next.key ? ' is-next' : ''}"><span>${esc(p.name)}</span><strong>${esc(p.label)}</strong></div>`).join('')}</div>
-      <div class="feed-smart-actions"><a class="feed-smart-btn primary" href="/all?q=${encodeURIComponent('مواقيت الصلاة')}">كل المواقيت</a></div>
+    const srcNote = isOfficial ? (apiData?.source === 'aladhan' ? 'المساحة المصرية' : 'أوقاف مصر') : 'حساب فلكي';
+    const offlineOverlay = (state.smartData.prayerFailed && !apiData)
+      ? `<div class="feed-offline-overlay" role="status"><span class="feed-offline-ico">📡</span><strong>لا يوجد إنترنت</strong><button class="feed-smart-btn primary" type="button" data-refresh-prayer>إعادة المحاولة</button></div>`
+      : '';
+    const blurCls = offlineOverlay ? ' is-blurred' : '';
+    return `<aside class="feed-smart-card is-prayer${offlineOverlay ? ' is-offline' : ''}" data-smart-card="prayer">
+      <div class="feed-smart-inner${blurCls}">
+        <div class="feed-smart-head"><span class="feed-smart-badge">🕌 الصلاة القادمة</span><span class="feed-smart-badge">${esc(cityObj.ar)}</span></div>
+        <div class="feed-prayer-hero"><strong>${esc(next.name)}</strong><span>${esc(next.label)}</span></div>
+        <p class="feed-smart-sub">${esc(rem)} · ${esc(srcNote)}</p>
+        <div class="feed-prayer-next-row"><span>يليها: ${esc(afterNext.name)}</span><strong>${esc(afterNext.label)}</strong></div>
+        <div class="feed-smart-actions"><a class="feed-smart-btn primary" href="/all?q=${encodeURIComponent('مواقيت الصلاة')}">كل المواقيت</a></div>
+      </div>${offlineOverlay}
     </aside>`;
   }
 
-  async function updatePrayer() {
-    const cityObj = await resolveWeatherCity();
+  async function fetchAladhanPrayer(cityObj) {
+    const url = `https://api.aladhan.com/v1/timingsByCity?city=${encodeURIComponent(cityObj.en)}&country=Egypt&method=5`;
+    const res = await fetch(url, { headers: { Accept: 'application/json' }, cache: 'no-store', signal: AbortSignal.timeout(7000) });
+    if (!res.ok) return null;
+    const json = await res.json();
+    const t = json?.data?.timings;
+    if (!t || !t.Fajr || !t.Dhuhr || !t.Asr || !t.Maghrib || !t.Isha) return null;
+    return {
+      success: true,
+      source: 'aladhan',
+      timings: {
+        fajr: String(t.Fajr).split(' ')[0],
+        sunrise: String(t.Sunrise || '').split(' ')[0],
+        dhuhr: String(t.Dhuhr).split(' ')[0],
+        asr: String(t.Asr).split(' ')[0],
+        maghrib: String(t.Maghrib).split(' ')[0],
+        isha: String(t.Isha).split(' ')[0]
+      }
+    };
+  }
+
+  const PRAYER_CACHE_TTL = 24 * 60 * 60 * 1000;
+  async function updatePrayer(force = false) {
+    if (state.smartData.prayerLoading) return;
+    state.smartData.prayerLoading = true;
+    const cityObj = await resolveWeatherCity() || FEED_CITIES[0];
     state.smartData.prayerCity = cityObj;
     const dateKey = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo' }).format(new Date());
     const cKey = `bardy:prayer:card:${cityObj.en}:${dateKey}`;
+    let cached = null;
     try {
       const saved = JSON.parse(localStorage.getItem(cKey) || 'null');
       if (saved?.success && saved?.timings) {
+        cached = saved;
         state.smartData.prayer = saved;
-        refreshPrayerCardInDom();
+        state.smartData.prayerFailed = false;
+        const fresh = Number(saved.savedAt || 0) > 0 && (Date.now() - Number(saved.savedAt)) < PRAYER_CACHE_TTL;
+        if (fresh && !force) {
+          state.smartData.prayerLoading = false;
+          refreshPrayerCardInDom();
+          return;
+        }
       }
     } catch {}
+    let loaded = null;
     try {
       const res = await fetch(`${WORKER}/app/prayer?city=${encodeURIComponent(cityObj.ar)}&lat=${cityObj.lat}&lng=${cityObj.lng}`, {
         headers: { Accept: 'application/json' },
         cache: 'no-store',
-        signal: AbortSignal.timeout(7000)
+        signal: AbortSignal.timeout(6000)
       });
       if (res.ok) {
         const json = await res.json();
-        if (json?.success && json?.timings) {
-          state.smartData.prayer = json;
-          try { localStorage.setItem(cKey, JSON.stringify(json)); } catch {}
-        }
+        if (json?.success && json?.timings) loaded = { ...json, savedAt: Date.now() };
       }
     } catch {}
+    if (!loaded) {
+      try {
+        const al = await fetchAladhanPrayer(cityObj);
+        if (al) loaded = { ...al, savedAt: Date.now() };
+      } catch {}
+    }
+    if (loaded) {
+      state.smartData.prayer = loaded;
+      state.smartData.prayerFailed = false;
+      try { localStorage.setItem(cKey, JSON.stringify(loaded)); } catch {}
+    } else if (!cached) {
+      state.smartData.prayerFailed = true;
+    } else {
+      state.smartData.prayerFailed = false;
+    }
+    state.smartData.prayerLoading = false;
     refreshPrayerCardInDom();
   }
 
@@ -403,41 +458,58 @@
       awayScore: scored ? Number(away.score) : null
     };
   }
+  const MT_CACHE_TTL = 3 * MT_HOUR;
   async function mtFetchSdb(force) {
     const c = mtReadCache('sdb_near');
-    if (c && !force && Date.now() - c.t < 60000) return c.v;
-    const [nextRes, pastRes] = await Promise.all([
-      fetch(`${MT_SDB_BASE}eventsnextleague.php?id=${MT_LEAGUE_ID}`, { signal: AbortSignal.timeout(8000) }),
-      fetch(`${MT_SDB_BASE}eventspastleague.php?id=${MT_LEAGUE_ID}`, { signal: AbortSignal.timeout(8000) })
-    ]);
-    const nextJson = nextRes.ok ? await nextRes.json() : { events: [] };
-    const pastJson = pastRes.ok ? await pastRes.json() : { events: [] };
-    const events = [
-      ...(Array.isArray(nextJson.events) ? nextJson.events : []),
-      ...(Array.isArray(pastJson.events) ? pastJson.events : [])
-    ].map(mtParseSdb).filter(Boolean);
-    mtWriteCache('sdb_near', events);
-    return events;
+    if (c && !force && Date.now() - c.t < MT_CACHE_TTL && Array.isArray(c.v) && c.v.length) return c.v;
+    try {
+      const [nextRes, pastRes] = await Promise.all([
+        fetch(`${MT_SDB_BASE}eventsnextleague.php?id=${MT_LEAGUE_ID}`, { signal: AbortSignal.timeout(8000) }),
+        fetch(`${MT_SDB_BASE}eventspastleague.php?id=${MT_LEAGUE_ID}`, { signal: AbortSignal.timeout(8000) })
+      ]);
+      if (!nextRes.ok && !pastRes.ok) throw new Error('SDB failed');
+      const nextJson = nextRes.ok ? await nextRes.json() : { events: [] };
+      const pastJson = pastRes.ok ? await pastRes.json() : { events: [] };
+      const events = [
+        ...(Array.isArray(nextJson.events) ? nextJson.events : []),
+        ...(Array.isArray(pastJson.events) ? pastJson.events : [])
+      ].map(mtParseSdb).filter(Boolean);
+      if (events.length) {
+        mtWriteCache('sdb_near', events);
+        return events;
+      }
+      if (c && Array.isArray(c.v) && c.v.length) return c.v;
+      return events;
+    } catch (e) {
+      if (c && Array.isArray(c.v) && c.v.length) return c.v;
+      throw e;
+    }
   }
   async function mtFetchEspn(force) {
     const c = mtReadCache('espn_near');
-    if (c && !force && Date.now() - c.t < 120000) return c.v;
+    if (c && !force && Date.now() - c.t < MT_CACHE_TTL && Array.isArray(c.v)) return c.v;
     const y = new Date().getFullYear();
+    let anyOk = false;
     const res = await Promise.allSettled(MT_ESPN_LEAGUES.map(async l => {
       for (const host of MT_ESPN_HOSTS) {
         try {
           const r = await fetch(`${host}/apis/site/v2/sports/soccer/${l.slug}/scoreboard?dates=${y}&limit=200`, { signal: AbortSignal.timeout(7000) });
           if (!r.ok) continue;
+          anyOk = true;
           const d = await r.json();
           return (d.events ?? []).map(mtParseEspn).filter(Boolean);
         } catch {}
       }
-      return [];
+      return null;
     }));
     const list = [];
-    res.forEach(r => { if (r.status === 'fulfilled') list.push(...r.value); });
-    mtWriteCache('espn_near', list);
-    return list;
+    res.forEach(r => { if (r.status === 'fulfilled' && Array.isArray(r.value)) list.push(...r.value); });
+    if (anyOk) {
+      mtWriteCache('espn_near', list);
+      return list;
+    }
+    if (c && Array.isArray(c.v)) return c.v;
+    throw new Error('ESPN failed');
   }
   function mtPickTopFour(matches) {
     const unique = new Map();
@@ -500,19 +572,24 @@
         </a>`;
       }).join('')}</div>`;
     }
-    return `<aside class="feed-smart-card is-matches" data-smart-card="matches">
-      <div class="feed-smart-head">
-        <span class="feed-smart-badge">⚽ أهم 4 مباريات</span>
-        <span style="display:inline-flex;align-items:center;gap:6px">
-          ${liveCount > 0 ? `<span class="feed-match-live-pill">${liveCount} لايف</span>` : ''}
-          <button class="feed-smart-icon-mini${spinning}" type="button" data-refresh-matches aria-label="تحديث الماتشات" title="تحديث الماتشات">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"></path><path d="M21 3v5h-5"></path></svg>
-          </button>
-        </span>
-      </div>
-      ${bodyHtml}
-      <p class="feed-smart-sub">${esc(statusText)}</p>
-      <div class="feed-smart-actions"><a class="feed-smart-btn primary" href="/tools/matches">كل الماتشات</a></div>
+    const offlineOverlay = (state.smartData.matchesFailed && (!list || !list.length))
+      ? `<div class="feed-offline-overlay" role="status"><span class="feed-offline-ico">📡</span><strong>لا يوجد إنترنت</strong><button class="feed-smart-btn primary" type="button" data-refresh-matches>إعادة المحاولة</button></div>`
+      : '';
+    return `<aside class="feed-smart-card is-matches${offlineOverlay ? ' is-offline' : ''}" data-smart-card="matches">
+      <div class="feed-smart-inner${offlineOverlay ? ' is-blurred' : ''}">
+        <div class="feed-smart-head">
+          <span class="feed-smart-badge">⚽ أهم 4 مباريات</span>
+          <span style="display:inline-flex;align-items:center;gap:6px">
+            ${liveCount > 0 ? `<span class="feed-match-live-pill">${liveCount} لايف</span>` : ''}
+            <button class="feed-smart-icon-mini${spinning}" type="button" data-refresh-matches aria-label="تحديث الماتشات" title="تحديث الماتشات">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"></path><path d="M21 3v5h-5"></path></svg>
+            </button>
+          </span>
+        </div>
+        ${bodyHtml}
+        <p class="feed-smart-sub">${esc(statusText)}</p>
+        <div class="feed-smart-actions"><a class="feed-smart-btn primary" href="/tools/matches">كل الماتشات</a></div>
+      </div>${offlineOverlay}
     </aside>`;
   }
   async function updateMatches(force = false) {
@@ -857,6 +934,8 @@
         loadPage(1, { force: false, append: false });
       });
       container.addEventListener('click', e => {
+        const prBtn = e.target.closest('[data-refresh-prayer]');
+        if (prBtn) { updatePrayer(true); return; }
         const mtBtn = e.target.closest('[data-refresh-matches]');
         if (mtBtn) { updateMatches(true); return; }
         const btn = e.target.closest('[data-random-game]');
