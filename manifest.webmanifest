@@ -55,6 +55,18 @@
       ]
     },
     {
+      "name": "ماتشات مصر",
+      "short_name": "الماتشات",
+      "url": "/tools/matches",
+      "icons": [
+        {
+          "src": "/assets/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
       "name": "العملات والذهب",
       "short_name": "العملات",
       "url": "/tools/currencies",

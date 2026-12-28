@@ -3,7 +3,7 @@
    • /sw.js?mode=app  — the INSTALLED app. Saves every page, asset and game so the whole app works offline.
    • /sw.js           — a normal browser visit. Stores nothing (it keeps the site installable, serves games the
                         visitor chose to save, and removes offline copies left behind by older versions). */
-const VERSION = 'bardy-shell-v74-audit';
+const VERSION = 'bardy-shell-v75-matches';
 const OFFLINE_GAMES_CACHE = 'bardy-games-offline-v1';
 const APP_MODE = new URL(self.location.href).searchParams.get('mode') === 'app';
 
@@ -15,7 +15,7 @@ const SHELL = [
   '/news.html', '/privacy.html', '/radio.html',
   '/results.html', '/sitemap.html', '/terms.html',
   '/updates.html', '/videos.html', '/web.html',
-  '/tools/calc.html', '/tools/currencies.html', '/tools/weather.html',
+  '/tools/calc.html', '/tools/currencies.html', '/tools/matches.html', '/tools/weather.html',
   '/games/index.html', '/games/games.js', '/games/games.css',
   '/games/thumbs/bazbooz.webp', '/games/thumbs/guard.webp', '/games/thumbs/hairline.webp',
   '/games/thumbs/hill-climb.webp', '/games/thumbs/hole-swallow.webp',
@@ -54,7 +54,8 @@ const OFFLINE_DOCUMENTS = new Map([
   ['/tools/weather', '/tools/weather.html'], ['/tools/weather.html', '/tools/weather.html'],
   ['/tools/currencies', '/tools/currencies.html'], ['/tools/currencies.html', '/tools/currencies.html'],
   ['/tools/calc', '/tools/calc.html'], ['/tools/calc.html', '/tools/calc.html'],
-  ['/weather', '/tools/weather.html'], ['/currencies', '/tools/currencies.html'], ['/calc', '/tools/calc.html'],
+  ['/tools/matches', '/tools/matches.html'], ['/tools/matches.html', '/tools/matches.html'],
+  ['/weather', '/tools/weather.html'], ['/currencies', '/tools/currencies.html'], ['/calc', '/tools/calc.html'], ['/matches', '/tools/matches.html'],
   ['/events', '/events.html'], ['/events.html', '/events.html'],
   ['/updates', '/updates.html'], ['/updates.html', '/updates.html'],
   ['/about', '/about.html'], ['/about.html', '/about.html'],

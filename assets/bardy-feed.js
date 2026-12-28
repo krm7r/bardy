@@ -32,7 +32,7 @@
     hasMore: false,
     loading: false,
     requestId: 0,
-    smartData: { weather: null, currencies: null },
+    smartData: { weather: null, currencies: null, prayer: null, prayerCity: null, matches: null, matchesFailed: false, matchesUpdatedAt: null, matchesLoading: false },
     observer: null
   };
 
@@ -153,10 +153,409 @@
     </aside>`;
   }
 
+  /* ---------- Prayer Smart Card ---------- */
+  function prayerCairoOffsetHours(date) {
+    try {
+      const parts = new Intl.DateTimeFormat('en-US', { timeZone: 'Africa/Cairo', timeZoneName: 'shortOffset' }).formatToParts(date);
+      const tz = parts.find(p => p.type === 'timeZoneName')?.value || 'GMT+2';
+      const m = tz.match(/GMT([+-]\d+)/);
+      return m ? Number(m[1]) : 2;
+    } catch { return 2; }
+  }
+
+  function calcEgyptPrayerTimes(date, lat, lng) {
+    const tz = prayerCairoOffsetHours(date);
+    let yy = date.getFullYear(), mm = date.getMonth() + 1;
+    const day = date.getDate();
+    if (mm <= 2) { yy -= 1; mm += 12; }
+    const A = Math.floor(yy / 100), B = 2 - A + Math.floor(A / 4);
+    const jd = Math.floor(365.25 * (yy + 4716)) + Math.floor(30.6001 * (mm + 1)) + day + B - 1524.5;
+    const D = jd - 2451545.0;
+    const rad = Math.PI / 180, deg = 180 / Math.PI;
+    const g = (357.529 + 0.98560028 * D) % 360;
+    const q = (280.459 + 0.98564736 * D) % 360;
+    const L = (q + 1.915 * Math.sin(g * rad) + 0.020 * Math.sin(2 * g * rad)) % 360;
+    const e = 23.439 - 0.00000036 * D;
+    const RA = Math.atan2(Math.cos(e * rad) * Math.sin(L * rad), Math.cos(L * rad)) * deg / 15;
+    const eqt = (q / 15) - ((RA % 24 + 24) % 24);
+    const eqtFix = eqt > 12 ? eqt - 24 : eqt < -12 ? eqt + 24 : eqt;
+    const decl = Math.asin(Math.sin(e * rad) * Math.sin(L * rad)) * deg;
+    const noon = 12 + tz - lng / 15 - eqtFix;
+    const hourAngle = angle => {
+      const cosH = (Math.sin(angle * rad) - Math.sin(lat * rad) * Math.sin(decl * rad)) / (Math.cos(lat * rad) * Math.cos(decl * rad));
+      if (cosH > 1 || cosH < -1) return 0;
+      return Math.acos(cosH) * deg / 15;
+    };
+    const asrAngle = Math.atan(1 / (1 + Math.tan(Math.abs(lat - decl) * rad))) * deg;
+    const times = [
+      { key: 'fajr', name: 'الفجر', h: noon - hourAngle(-19.5) },
+      { key: 'sunrise', name: 'الشروق', h: noon - hourAngle(-0.833) },
+      { key: 'dhuhr', name: 'الظهر', h: noon + 1 / 60 },
+      { key: 'asr', name: 'العصر', h: noon + hourAngle(asrAngle) },
+      { key: 'maghrib', name: 'المغرب', h: noon + hourAngle(-0.833) },
+      { key: 'isha', name: 'العشاء', h: noon + hourAngle(-17.5) }
+    ];
+    return times.map(t => {
+      const totalMin = Math.round((((t.h % 24) + 24) % 24) * 60);
+      const hh = Math.floor(totalMin / 60) % 24, mm2 = totalMin % 60;
+      const h12 = hh % 12 || 12, ampm = hh >= 12 ? 'م' : 'ص';
+      return { ...t, minutes: totalMin, label: `${h12}:${String(mm2).padStart(2, '0')} ${ampm}` };
+    });
+  }
+
+  function parsePrayerTimeStr(raw, key) {
+    const m = String(raw || '').trim().match(/(\d{1,2}):(\d{2})(?::\d{2})?\s*(AM|PM|ص|م)?/i);
+    if (!m) return null;
+    let hh = Number(m[1]), mm = Number(m[2]);
+    const mer = (m[3] || '').toUpperCase();
+    if ((mer === 'PM' || mer === 'م') && hh < 12) hh += 12;
+    else if ((mer === 'AM' || mer === 'ص') && hh === 12) hh = 0;
+    else if (!mer && ['asr', 'maghrib', 'isha'].includes(key) && hh < 12) hh += 12;
+    else if (!mer && key === 'dhuhr' && hh < 10) hh += 12;
+    const h12 = hh % 12 || 12, ampm = hh >= 12 ? 'م' : 'ص';
+    return { minutes: hh * 60 + mm, label: `${h12}:${String(mm).padStart(2, '0')} ${ampm}` };
+  }
+
+  function prayerSmartCard() {
+    const cityObj = state.smartData.prayerCity || FEED_CITIES[0];
+    const now = new Date();
+    const cairoNow = new Date(now.toLocaleString('en-US', { timeZone: 'Africa/Cairo' }));
+    const nowMin = cairoNow.getHours() * 60 + cairoNow.getMinutes();
+    let list = calcEgyptPrayerTimes(cairoNow, cityObj.lat, cityObj.lng);
+    let isOfficial = false;
+    const apiData = state.smartData.prayer;
+    if (apiData?.success && apiData?.timings) {
+      const keys = [['fajr', 'الفجر'], ['sunrise', 'الشروق'], ['dhuhr', 'الظهر'], ['asr', 'العصر'], ['maghrib', 'المغرب'], ['isha', 'العشاء']];
+      const parsed = keys.map(([k, name], idx) => {
+        const p = parsePrayerTimeStr(apiData.timings[k], k);
+        return p ? { key: k, name, ...p } : list[idx];
+      });
+      if (parsed.filter(Boolean).length === 6) { list = parsed; isOfficial = true; }
+    }
+    const prayersOnly = list.filter(p => p.key !== 'sunrise');
+    let next = prayersOnly.find(p => p.minutes > nowMin);
+    const diffMin = next ? next.minutes - nowMin : (24 * 60 - nowMin + prayersOnly[0].minutes);
+    if (!next) next = prayersOnly[0];
+    const dh = Math.floor(diffMin / 60), dm = diffMin % 60;
+    const rem = dh > 0 ? `بعد ${dh} س و ${dm} د` : `بعد ${dm} دقيقة`;
+    const srcNote = isOfficial ? 'أوقاف مصر' : 'حساب فلكي';
+    return `<aside class="feed-smart-card is-prayer" data-smart-card="prayer">
+      <div class="feed-smart-head"><span class="feed-smart-badge">🕌 الصلاة القادمة</span><span class="feed-smart-badge">${esc(cityObj.ar)}</span></div>
+      <div class="feed-prayer-hero"><strong>${esc(next.name)}</strong><span>${esc(next.label)}</span></div>
+      <p class="feed-smart-sub">${esc(rem)} · ${esc(srcNote)}</p>
+      <div class="feed-prayer-grid">${list.map(p => `<div class="feed-prayer-cell${p.key === next.key ? ' is-next' : ''}"><span>${esc(p.name)}</span><strong>${esc(p.label)}</strong></div>`).join('')}</div>
+      <div class="feed-smart-actions"><a class="feed-smart-btn primary" href="/all?q=${encodeURIComponent('مواقيت الصلاة')}">كل المواقيت</a></div>
+    </aside>`;
+  }
+
+  async function updatePrayer() {
+    const cityObj = await resolveWeatherCity();
+    state.smartData.prayerCity = cityObj;
+    const dateKey = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo' }).format(new Date());
+    const cKey = `bardy:prayer:card:${cityObj.en}:${dateKey}`;
+    try {
+      const saved = JSON.parse(localStorage.getItem(cKey) || 'null');
+      if (saved?.success && saved?.timings) {
+        state.smartData.prayer = saved;
+        refreshPrayerCardInDom();
+      }
+    } catch {}
+    try {
+      const res = await fetch(`${WORKER}/app/prayer?city=${encodeURIComponent(cityObj.ar)}&lat=${cityObj.lat}&lng=${cityObj.lng}`, {
+        headers: { Accept: 'application/json' },
+        cache: 'no-store',
+        signal: AbortSignal.timeout(7000)
+      });
+      if (res.ok) {
+        const json = await res.json();
+        if (json?.success && json?.timings) {
+          state.smartData.prayer = json;
+          try { localStorage.setItem(cKey, JSON.stringify(json)); } catch {}
+        }
+      }
+    } catch {}
+    refreshPrayerCardInDom();
+  }
+
+  /* ---------- Matches Smart Card (Top 4) ---------- */
+  const MT_TZ = 'Africa/Cairo';
+  const MT_LOC = 'ar-EG-u-nu-latn';
+  const MT_HOUR = 3600000;
+  const MT_DAY = 86400000;
+  const MT_LEAGUE_ID = '4829';
+  const MT_SDB_BASE = 'https://www.thesportsdb.com/api/v1/json/123/';
+  const MT_ESPN_HOSTS = ['https://site.web.api.espn.com', 'https://site.api.espn.com'];
+  const MT_ALIASES = { 'Pyramids FC': 'Pyramids', 'Al Masry Club': 'Al Masry', 'ZED FC': 'ZED' };
+  const MT_TEAMS = {
+    'Al Ahly': 'الأهلي', Zamalek: 'الزمالك', Pyramids: 'بيراميدز', 'Al Masry': 'المصري',
+    'Al Ittihad Alexandria': 'الاتحاد', Smouha: 'سموحة', ENPPI: 'إنبي',
+    'National Bank of Egypt': 'البنك الأهلي', 'El Gouna': 'الجونة', 'Ghazl El Mahalla': 'غزل المحلة',
+    'Al-Mokawloon al-Arab': 'المقاولون', 'Abou Qir Fertilizers': 'أبو قير', 'El Qanah': 'القناة',
+    Petrojet: 'بتروجت', 'Modern Sport': 'مودرن سبورت', ZED: 'زد', 'Wadi Degla': 'وادي دجلة',
+    'Asyut Petroleum': 'بترول أسيوط', "Tala'ea El Gaish": 'طلائع الجيش', 'Ceramica Cleopatra': 'سيراميكا',
+    Ismaily: 'الإسماعيلي', 'Haras El Hodoud': 'حرس الحدود', 'Kahraba Ismailia': 'كهرباء الإسماعيلية',
+    Pharco: 'فاركو', Egypt: 'مصر', Algeria: 'الجزائر', Morocco: 'المغرب', Tunisia: 'تونس',
+    Libya: 'ليبيا', Sudan: 'السودان', Nigeria: 'نيجيريا', Senegal: 'السنغال', Ghana: 'غانا',
+    Cameroon: 'الكاميرون', 'Ivory Coast': 'كوت ديفوار', 'South Africa': 'جنوب أفريقيا',
+    'Raja Casablanca': 'الرجاء', 'Wydad Casablanca': 'الوداد', 'RS Berkane': 'نهضة بركان',
+    'AS FAR Rabat': 'الجيش الملكي', 'Esperance de Tunis': 'الترجي', 'Espérance de Tunis': 'الترجي',
+    'Al Hilal Omdurman': 'الهلال', 'Mamelodi Sundowns': 'صن داونز', 'TP Mazembe': 'مازيمبي',
+    'Simba SC': 'سيمبا', 'Young Africans': 'يانج أفريكانز'
+  };
+  const MT_EG_SIDES = new Set(['Egypt', 'Al Ahly', 'Zamalek', 'Pyramids FC', 'Pyramids', 'Al Masry', 'Al Masry Club', 'ZED FC', 'Ceramica Cleopatra', 'Smouha', 'Ismaily']);
+  const MT_LIVE_CODES = { '1H': 'ش1', HT: 'استراحة', '2H': 'ش2', ET: 'إضافي', BT: 'استراحة', P: 'ترجيح', LIVE: 'مباشر' };
+  const MT_ESPN_LEAGUES = [
+    { slug: 'caf.champions', name: 'أبطال أفريقيا' },
+    { slug: 'caf.confed', name: 'الكونفدرالية' },
+    { slug: 'caf.nations_qual', name: 'تصفيات أفريقيا' },
+    { slug: 'caf.nations', name: 'أمم أفريقيا' },
+    { slug: 'fifa.world', name: 'كأس العالم' },
+    { slug: 'fifa.friendly', name: 'ودية' }
+  ];
+  const MT_CLUB_COLORS = {
+    'Al Ahly': ['#dc2626', '#991b1b'], Zamalek: ['#f8fafc', '#dc2626'], Pyramids: ['#1d4ed8', '#0f172a'],
+    'Al Masry': ['#16a34a', '#14532d'], 'Al Ittihad Alexandria': ['#15803d', '#14532d'], Smouha: ['#2563eb', '#1e3a8a'],
+    ENPPI: ['#0284c7', '#0c4a6e'], 'National Bank of Egypt': ['#ea580c', '#1e293b'], 'El Gouna': ['#0f172a', '#f59e0b'],
+    'Ghazl El Mahalla': ['#0ea5e9', '#0369a1'], 'Al-Mokawloon al-Arab': ['#facc15', '#111827'],
+    'Ceramica Cleopatra': ['#b91c1c', '#d97706'], 'Modern Sport': ['#0284c7', '#0f172a'], ZED: ['#10b981', '#064e3b'],
+    Ismaily: ['#facc15', '#1e3a8a'], Petrojet: ['#1d4ed8', '#dc2626'], "Tala'ea El Gaish": ['#991b1b', '#1e293b'],
+    'Haras El Hodoud': ['#15803d', '#1e293b'], Pharco: ['#ea580c', '#0f172a'], 'Wadi Degla': ['#eab308', '#111827'],
+    Egypt: ['#dc2626', '#111827']
+  };
+  const mtCanon = n => MT_ALIASES[n] ?? n;
+  const mtTeamAr = n => MT_TEAMS[mtCanon(n)] ?? MT_TEAMS[n] ?? n;
+  const mtTimeF = new Intl.DateTimeFormat(MT_LOC, { timeZone: MT_TZ, hour: 'numeric', minute: '2-digit' });
+  const mtKeyF = new Intl.DateTimeFormat('en-CA', { timeZone: MT_TZ, year: 'numeric', month: '2-digit', day: '2-digit' });
+  const mtShortF = new Intl.DateTimeFormat(MT_LOC, { timeZone: MT_TZ, day: 'numeric', month: 'short' });
+  const mtFmtTime = t => (Number.isFinite(t) ? mtTimeF.format(t) : '--:--');
+  function mtDayTag(t) {
+    const k = Number.isFinite(t) ? mtKeyF.format(t) : '';
+    const now = Date.now();
+    if (k === mtKeyF.format(now)) return 'اليوم';
+    if (k === mtKeyF.format(now + MT_DAY)) return 'غداً';
+    if (k === mtKeyF.format(now - MT_DAY)) return 'أمس';
+    return mtShortF.format(t);
+  }
+  function mtReadCache(key) {
+    try { const raw = localStorage.getItem('matchat_card:' + key); return raw ? JSON.parse(raw) : null; } catch { return null; }
+  }
+  function mtWriteCache(key, v) {
+    try { localStorage.setItem('matchat_card:' + key, JSON.stringify({ t: Date.now(), v })); } catch {}
+  }
+  let mtBadges = {};
+  try {
+    const saved = JSON.parse(localStorage.getItem('matchat:badges_v1') || 'null');
+    if (saved && Date.now() - saved.t < 7 * MT_DAY) mtBadges = saved.v || {};
+  } catch {}
+  async function mtLoadBadges() {
+    if (Object.keys(mtBadges).length >= 10) return;
+    try {
+      const res = await fetch(`${MT_SDB_BASE}lookup_all_teams.php?id=${MT_LEAGUE_ID}`, { signal: AbortSignal.timeout(7000) });
+      if (!res.ok) return;
+      const data = await res.json();
+      const map = {};
+      (data?.teams ?? []).forEach(t => {
+        const url = t.strBadge || t.strTeamBadge || t.strTeamLogo;
+        if (url && t.strTeam) { map[mtCanon(t.strTeam)] = url; map[t.strTeam] = url; }
+      });
+      if (Object.keys(map).length) {
+        mtBadges = { ...mtBadges, ...map };
+        try { localStorage.setItem('matchat:badges_v1', JSON.stringify({ t: Date.now(), v: mtBadges })); } catch {}
+      }
+    } catch {}
+  }
+  function mtParseSdb(e) {
+    if (!e || (!e.strTimestamp && !e.dateEvent)) return null;
+    const iso = e.strTimestamp ?? `${e.dateEvent}T${e.strTime || '00:00:00'}`;
+    const start = Date.parse(/Z|[+-]\d\d:\d\d$/.test(iso) ? iso : iso + 'Z');
+    if (!Number.isFinite(start)) return null;
+    const code = (e.strStatus || '').toUpperCase();
+    let status = 'upcoming';
+    if (e.strPostponed === 'yes' || ['PST', 'POSTP', 'CANC', 'ABD'].includes(code)) status = 'postponed';
+    else if (['FT', 'AET', 'PEN', 'AWD', 'WO', 'MATCH FINISHED'].includes(code)) status = 'finished';
+    else if (code in MT_LIVE_CODES) status = Date.now() - start > 3.5 * MT_HOUR ? 'pending' : 'live';
+    return {
+      id: 'sdb-' + e.idEvent, start, status, clock: MT_LIVE_CODES[code],
+      home: { name: mtCanon(e.strHomeTeam), ar: mtTeamAr(e.strHomeTeam), badge: e.strHomeTeamBadge },
+      away: { name: mtCanon(e.strAwayTeam), ar: mtTeamAr(e.strAwayTeam), badge: e.strAwayTeamBadge },
+      homeScore: e.intHomeScore === null || e.intHomeScore === '' ? null : Number(e.intHomeScore),
+      awayScore: e.intAwayScore === null || e.intAwayScore === '' ? null : Number(e.intAwayScore)
+    };
+  }
+  function mtParseEspn(e) {
+    const c = e.competitions?.[0];
+    const home = c?.competitors?.find(x => x.homeAway === 'home');
+    const away = c?.competitors?.find(x => x.homeAway === 'away');
+    if (!home || !away || ![home, away].some(x => MT_EG_SIDES.has(x.team?.displayName))) return null;
+    const start = Date.parse(e.date);
+    if (!Number.isFinite(start)) return null;
+    const type = (c.status ?? e.status)?.type;
+    const name = type?.name || '';
+    let status = type?.state === 'in' ? 'live' : type?.state === 'post' ? 'finished' : 'upcoming';
+    if (/POSTPONED|CANCELED|ABANDONED|SUSPENDED/.test(name)) status = 'postponed';
+    const scored = status === 'live' || status === 'finished';
+    return {
+      id: 'espn-' + e.id, start, status,
+      clock: status === 'live' ? (name === 'STATUS_HALFTIME' ? 'استراحة' : c.status?.displayClock) : undefined,
+      home: { name: mtCanon(home.team.displayName), ar: mtTeamAr(home.team.displayName), badge: home.team.logo },
+      away: { name: mtCanon(away.team.displayName), ar: mtTeamAr(away.team.displayName), badge: away.team.logo },
+      homeScore: scored ? Number(home.score) : null,
+      awayScore: scored ? Number(away.score) : null
+    };
+  }
+  async function mtFetchSdb(force) {
+    const c = mtReadCache('sdb_near');
+    if (c && !force && Date.now() - c.t < 60000) return c.v;
+    const [nextRes, pastRes] = await Promise.all([
+      fetch(`${MT_SDB_BASE}eventsnextleague.php?id=${MT_LEAGUE_ID}`, { signal: AbortSignal.timeout(8000) }),
+      fetch(`${MT_SDB_BASE}eventspastleague.php?id=${MT_LEAGUE_ID}`, { signal: AbortSignal.timeout(8000) })
+    ]);
+    const nextJson = nextRes.ok ? await nextRes.json() : { events: [] };
+    const pastJson = pastRes.ok ? await pastRes.json() : { events: [] };
+    const events = [
+      ...(Array.isArray(nextJson.events) ? nextJson.events : []),
+      ...(Array.isArray(pastJson.events) ? pastJson.events : [])
+    ].map(mtParseSdb).filter(Boolean);
+    mtWriteCache('sdb_near', events);
+    return events;
+  }
+  async function mtFetchEspn(force) {
+    const c = mtReadCache('espn_near');
+    if (c && !force && Date.now() - c.t < 120000) return c.v;
+    const y = new Date().getFullYear();
+    const res = await Promise.allSettled(MT_ESPN_LEAGUES.map(async l => {
+      for (const host of MT_ESPN_HOSTS) {
+        try {
+          const r = await fetch(`${host}/apis/site/v2/sports/soccer/${l.slug}/scoreboard?dates=${y}&limit=200`, { signal: AbortSignal.timeout(7000) });
+          if (!r.ok) continue;
+          const d = await r.json();
+          return (d.events ?? []).map(mtParseEspn).filter(Boolean);
+        } catch {}
+      }
+      return [];
+    }));
+    const list = [];
+    res.forEach(r => { if (r.status === 'fulfilled') list.push(...r.value); });
+    mtWriteCache('espn_near', list);
+    return list;
+  }
+  function mtPickTopFour(matches) {
+    const unique = new Map();
+    matches.forEach(m => unique.set(m.id, m));
+    const all = [...unique.values()];
+    const now = Date.now();
+    const live = all.filter(m => m.status === 'live').sort((a, b) => a.start - b.start);
+    const upcoming = all.filter(m => m.status === 'upcoming' && m.start >= now - 600000).sort((a, b) => a.start - b.start);
+    const finished = all.filter(m => m.status === 'finished').sort((a, b) => b.start - a.start);
+    const picked = [];
+    const push = list => {
+      for (const m of list) {
+        if (picked.length >= 4) break;
+        if (!picked.some(x => x.id === m.id)) picked.push(m);
+      }
+    };
+    if (finished.length) push(finished.slice(0, 1));
+    if (live.length) push(live);
+    push(upcoming);
+    push(finished.slice(1));
+    return picked;
+  }
+  function mtBadgeHtml(team) {
+    const colors = MT_CLUB_COLORS[mtCanon(team.name || '')] || ['#334155', '#0f172a'];
+    const isLight = colors[0] === '#f8fafc' || colors[0] === '#facc15' || colors[0] === '#eab308';
+    const txt = isLight ? '#0f172a' : '#ffffff';
+    const label = esc((team.ar || '?').slice(0, 2));
+    const fb = `<span class="feed-match-crest" style="background:linear-gradient(135deg,${colors[0]} 55%,${colors[1]} 55%);color:${txt}">${label}</span>`;
+    const src = team.badge || mtBadges[mtCanon(team.name || '')] || mtBadges[team.name || ''] || '';
+    if (!src) return fb;
+    return `<span class="feed-match-crest" style="background:transparent;border-color:transparent"><img src="${esc(src)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none';this.nextElementSibling.style.display='grid'"><span class="feed-match-crest" style="display:none;background:linear-gradient(135deg,${colors[0]} 55%,${colors[1]} 55%);color:${txt}">${label}</span></span>`;
+  }
+  function matchesSmartCard() {
+    const list = state.smartData.matches;
+    const liveCount = Array.isArray(list) ? list.filter(m => m.status === 'live').length : 0;
+    const spinning = state.smartData.matchesLoading ? ' is-spinning' : '';
+    const statusText = state.smartData.matchesLoading
+      ? 'جاري تحديث المواعيد…'
+      : state.smartData.matchesUpdatedAt
+      ? `محدّث ${mtFmtTime(state.smartData.matchesUpdatedAt)}`
+      : 'مواعيد ونتائج بتوقيت القاهرة';
+    let bodyHtml;
+    if (!list) {
+      bodyHtml = `<div class="feed-match-empty">جاري تحميل أهم 4 مباريات…</div>`;
+    } else if (!list.length) {
+      bodyHtml = `<div class="feed-match-empty">${state.smartData.matchesFailed ? 'تعذّر الاتصال بالمصدر حاليًا — جرّب التحديث' : 'لا توجد مباريات متاحة حاليًا'}</div>`;
+    } else {
+      bodyHtml = `<div class="feed-match-list">${list.map(m => {
+        const isLive = m.status === 'live';
+        const isFin = m.status === 'finished' && m.homeScore !== null && m.awayScore !== null;
+        const mid = isLive
+          ? `<strong>${m.homeScore ?? 0}-${m.awayScore ?? 0}</strong><small>${esc(m.clock || 'مباشر')}</small>`
+          : isFin
+          ? `<strong>${m.homeScore}-${m.awayScore}</strong><small>انتهت</small>`
+          : `<strong>${esc(mtFmtTime(m.start))}</strong><small>${esc(mtDayTag(m.start))}</small>`;
+        return `<a class="feed-match-row${isLive ? ' is-live' : ''}" href="/tools/matches">
+          <div class="feed-match-side is-home"><span class="feed-match-name">${esc(m.home.ar)}</span>${mtBadgeHtml(m.home)}</div>
+          <div class="feed-match-mid">${mid}</div>
+          <div class="feed-match-side is-away">${mtBadgeHtml(m.away)}<span class="feed-match-name">${esc(m.away.ar)}</span></div>
+        </a>`;
+      }).join('')}</div>`;
+    }
+    return `<aside class="feed-smart-card is-matches" data-smart-card="matches">
+      <div class="feed-smart-head">
+        <span class="feed-smart-badge">⚽ أهم 4 مباريات</span>
+        <span style="display:inline-flex;align-items:center;gap:6px">
+          ${liveCount > 0 ? `<span class="feed-match-live-pill">${liveCount} لايف</span>` : ''}
+          <button class="feed-smart-icon-mini${spinning}" type="button" data-refresh-matches aria-label="تحديث الماتشات" title="تحديث الماتشات">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"></path><path d="M21 3v5h-5"></path></svg>
+          </button>
+        </span>
+      </div>
+      ${bodyHtml}
+      <p class="feed-smart-sub">${esc(statusText)}</p>
+      <div class="feed-smart-actions"><a class="feed-smart-btn primary" href="/tools/matches">كل الماتشات</a></div>
+    </aside>`;
+  }
+  async function updateMatches(force = false) {
+    if (state.smartData.matchesLoading) return;
+    state.smartData.matchesLoading = true;
+    refreshMatchesCardInDom();
+    const res = await Promise.allSettled([mtFetchSdb(force), mtFetchEspn(force)]);
+    const sdb = res[0].status === 'fulfilled' ? res[0].value : [];
+    const espn = res[1].status === 'fulfilled' ? res[1].value : [];
+    const failedAll = res[0].status === 'rejected' && res[1].status === 'rejected';
+    state.smartData.matches = mtPickTopFour([...sdb, ...espn]);
+    state.smartData.matchesFailed = failedAll;
+    if (!failedAll) state.smartData.matchesUpdatedAt = Date.now();
+    state.smartData.matchesLoading = false;
+    refreshMatchesCardInDom();
+  }
+
+  function refreshPrayerCardInDom() {
+    const pr = document.getElementById('homeNewsGrid')?.querySelector('[data-smart-card="prayer"]');
+    if (pr) pr.outerHTML = prayerSmartCard();
+  }
+  function refreshMatchesCardInDom() {
+    const mt = document.getElementById('homeNewsGrid')?.querySelector('[data-smart-card="matches"]');
+    if (mt) mt.outerHTML = matchesSmartCard();
+  }
   async function loadSmartData() {
-    await updatePrices();
+    updatePrices();
+    updatePrayer();
+    updateMatches(false);
+    mtLoadBadges().then(() => refreshMatchesCardInDom());
+    if (state._smartTimer) clearInterval(state._smartTimer);
+    if (state._prayerTick) clearInterval(state._prayerTick);
     // تحديث كل دقيقة طالما الصفحة ظاهرة
-    setInterval(() => { if (!document.hidden) updatePrices(); }, 60000);
+    state._smartTimer = setInterval(() => {
+      if (document.hidden) return;
+      updatePrices();
+      updatePrayer();
+      updateMatches(false);
+    }, 60000);
+    // تحديث العد التنازلي للصلاة فقط كل 30 ثانية بدون إعادة رسم باقي الكروت
+    state._prayerTick = setInterval(() => {
+      if (!document.hidden && state.smartData.prayerCity) refreshPrayerCardInDom();
+    }, 30000);
   }
 
   const FEED_CITIES = [
@@ -223,14 +622,20 @@
     if (c) c.outerHTML = currenciesSmartCard();
     const g = grid.querySelector('[data-smart-card="gold"]');
     if (g) g.outerHTML = goldSmartCard();
+    const pr = grid.querySelector('[data-smart-card="prayer"]');
+    if (pr) pr.outerHTML = prayerSmartCard();
+    const mt = grid.querySelector('[data-smart-card="matches"]');
+    if (mt) mt.outerHTML = matchesSmartCard();
   }
 
   function buildFirstBatchMarkup(items) {
     // Smart cards appear ONCE, spaced out within the first 50 results
     const slots = new Map([
       [2, weatherSmartCard],
-      [9, currenciesSmartCard],
-      [17, goldSmartCard],
+      [6, prayerSmartCard],
+      [11, matchesSmartCard],
+      [17, currenciesSmartCard],
+      [24, goldSmartCard],
       [36, () => gameSmartCard()]
     ]);
     const out = [];
@@ -452,6 +857,8 @@
         loadPage(1, { force: false, append: false });
       });
       container.addEventListener('click', e => {
+        const mtBtn = e.target.closest('[data-refresh-matches]');
+        if (mtBtn) { updateMatches(true); return; }
         const btn = e.target.closest('[data-random-game]');
         if (!btn) return;
         const card = btn.closest('[data-smart-card="game"]');

@@ -1,0 +1,1294 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#b8862b" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" href="/assets/favicon.png" type="image/png" />
+  <title>ماتشات مصر — مواعيد ونتائج مباشرة | بردي</title>
+  <meta name="description" content="تابع مواعيد ونتائج مباريات الدوري المصري وأبطال أفريقيا والكونفدرالية ومنتخب مصر بتوقيت القاهرة، مع جدول الترتيب والعد التنازلي والتذكير بالتقويم." />
+  <link rel="canonical" href="https://bardy.pages.dev/tools/matches" />
+  <link rel="stylesheet" href="/assets/bardy-apps.css?v=fix-3" />
+  <link rel="stylesheet" href="/assets/bardy-shell.css?v=fix-news-2" />
+  <link rel="stylesheet" href="/assets/bardy-ui.css?v=ui-4" />
+  <style>
+    .mt-wrap{padding-top:22px;padding-bottom:46px;font-family:var(--bd-font,Tahoma,"Segoe UI",Arial,sans-serif);color:#202124}
+    .mt-wrap button,.mt-wrap select,.mt-wrap input{font-family:inherit}
+    .mt-wrap button,.mt-wrap select{cursor:pointer}
+    .mt-num{font-variant-numeric:tabular-nums}
+
+    /* Top Banner — Bardy Papyrus Identity */
+    .mt-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;margin-bottom:18px;padding:22px 24px;border-radius:26px;border:1px solid rgba(234,223,191,.95);background:linear-gradient(135deg,rgba(255,253,245,.97),rgba(246,239,215,.92));box-shadow:0 14px 36px rgba(38,28,12,.11)}
+    .mt-brand{display:flex;align-items:center;gap:14px;min-width:0}
+    .mt-brand-ico{width:56px;height:56px;border-radius:18px;display:grid;place-items:center;font-size:30px;flex-shrink:0;background:linear-gradient(145deg,#087f5b,#0b9a70);color:#fff;box-shadow:0 10px 22px rgba(8,127,91,.24)}
+    .mt-kicker{display:inline-flex;align-items:center;gap:6px;margin:0 0 4px;padding:3px 10px;border-radius:999px;background:rgba(184,134,43,.13);border:1px solid rgba(184,134,43,.28);color:#8a6116;font-size:11.5px;font-weight:800}
+    .mt-brand h1{margin:0;font-size:clamp(22px,3.2vw,30px);font-weight:900;color:#3f3010;line-height:1.2}
+    .mt-brand p{margin:3px 0 0;font-size:13px;color:#68736e}
+    .mt-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    .mt-fav-pill{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;border:1px solid #d7c796;background:#fffdf6;color:#2b210d;font-size:13px;font-weight:700}
+    .mt-fav-pill select{border:0;background:transparent;color:inherit;font-size:13px;font-weight:700;outline:none;max-width:150px}
+    .mt-fav-pill svg{width:16px;height:16px;color:#8c7d56;flex-shrink:0}
+    .mt-fav-pill.is-set svg{color:#d99a1e;fill:#f5b82e}
+    .mt-icon-btn{width:38px;height:38px;border-radius:50%;border:1px solid #d7c796;background:#fffdf6;color:#087f5b;display:grid;place-items:center;transition:background .15s ease,transform .15s ease}
+    .mt-icon-btn:hover{background:#e7f5ef}
+    .mt-icon-btn svg{width:17px;height:17px}
+    @keyframes mtSpin{to{transform:rotate(360deg)}}
+    .mt-spin{animation:mtSpin .85s linear infinite}
+
+    /* Banners */
+    .mt-banners{display:grid;gap:10px;margin-bottom:14px}
+    .mt-banner{display:flex;align-items:center;gap:10px;padding:11px 14px;border-radius:14px;font-size:13px;line-height:1.5}
+    .mt-banner.is-warn{background:#fff8e6;border:1px solid #e7c976;color:#735111}
+    .mt-banner.is-info{background:#edf7fd;border:1px solid #b8daf0;color:#175478}
+    .mt-banner button{margin-inline-start:auto;border:0;background:transparent;color:inherit;font-weight:800;text-decoration:underline}
+
+    /* Hero Pitch Card */
+    .mt-hero{position:relative;overflow:hidden;border-radius:26px;padding:26px 22px;color:#fffdf5;border:1px solid rgba(232,184,74,.42);box-shadow:0 18px 40px rgba(11,61,46,.22);background:repeating-linear-gradient(90deg,rgba(255,255,255,.035) 0 48px,transparent 48px 96px),linear-gradient(140deg,#0b3d2e 0%,#11513d 62%,#2b2412 100%)}
+    .mt-hero::before{content:"";position:absolute;inset:0 50%;border-left:2px solid rgba(255,255,255,.08);pointer-events:none}
+    .mt-hero::after{content:"";position:absolute;width:210px;height:210px;left:calc(50% - 105px);top:calc(50% - 105px);border:2px solid rgba(255,255,255,.08);border-radius:50%;pointer-events:none}
+    .mt-hero-inner{position:relative;z-index:1}
+    .mt-hero-meta{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;font-size:13px;color:rgba(209,250,229,.92);margin-bottom:18px}
+    .mt-hero-row{display:flex;align-items:center;gap:10px}
+    .mt-hero-side{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+    .mt-hero-team{font-size:clamp(15px,2.8vw,22px);font-weight:900;color:#fff;line-height:1.3}
+    .mt-hero-mid{flex-shrink:0;text-align:center;min-width:96px;padding:0 4px}
+    .mt-hero-score{font-size:clamp(30px,5.2vw,52px);font-weight:900;color:#fff;line-height:1.1}
+    .mt-hero-time{font-size:clamp(22px,4vw,34px);font-weight:900;color:#ffe49c;line-height:1.2}
+    .mt-hero-day{margin-top:4px;font-size:12.5px;color:#cbd5e1}
+    .mt-countdown{display:flex;justify-content:center;gap:8px;margin-top:18px}
+    .mt-cd-box{width:62px;padding:8px 4px;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:rgba(0,0,0,.32);text-align:center}
+    .mt-cd-val{font-size:21px;font-weight:900;color:#fff;line-height:1.1}
+    .mt-cd-lbl{margin-top:2px;font-size:11px;color:#cbd5e1}
+    .mt-hero-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:18px}
+    .mt-hero-btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:999px;border:0;background:rgba(0,0,0,.34);color:#f1f5f9;font-size:13px;font-weight:700;text-decoration:none;transition:background .15s ease}
+    .mt-hero-btn:hover{background:rgba(0,0,0,.5)}
+    .mt-hero-btn.primary{background:#e8b84a;color:#2b210d;font-weight:800}
+    .mt-hero-btn.primary:hover{background:#f3cf73}
+    .mt-hero-btn svg{width:15px;height:15px}
+    .mt-skel{height:220px;border-radius:26px;background:rgba(184,134,43,.12);animation:mtPulse 1.4s ease-in-out infinite}
+    @keyframes mtPulse{0%,100%{opacity:.55}50%{opacity:1}}
+
+    /* Badges & Status Pills */
+    .mt-badge-wrap{position:relative;display:grid;place-items:center;flex-shrink:0}
+    .mt-badge-wrap img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 4px rgba(0,0,0,.18))}
+    .mt-crest{display:grid;place-items:center;border-radius:50%;border:1px solid rgba(255,255,255,.35);font-size:11px;font-weight:900;box-shadow:0 2px 6px rgba(0,0,0,.15);flex-shrink:0}
+    .mt-sz-sm{width:26px;height:26px}
+    .mt-sz-md{width:46px;height:46px}
+    .mt-sz-lg{width:68px;height:68px}
+    @media(min-width:640px){.mt-sz-lg{width:84px;height:84px}}
+    .mt-pill{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:11.5px;font-weight:800;white-space:nowrap}
+    .mt-pill.live{background:rgba(239,68,68,.18);color:#dc2626}
+    .mt-hero .mt-pill.live{background:rgba(239,68,68,.26);color:#fecaca}
+    .mt-pill.live::before{content:"";width:7px;height:7px;border-radius:50%;background:#ef4444;animation:mtPulse 1s infinite}
+    .mt-pill.finished{background:rgba(100,116,139,.16);color:#475569}
+    .mt-hero .mt-pill.finished{background:rgba(255,255,255,.14);color:#e2e8f0}
+    .mt-pill.postponed{background:rgba(245,158,11,.18);color:#b45309}
+    .mt-pill.pending{background:rgba(14,165,233,.16);color:#0369a1}
+    .mt-pill.upcoming{background:rgba(16,185,129,.14);color:#047857}
+    .mt-hero .mt-pill.upcoming{background:rgba(52,211,153,.2);color:#a7f3d0}
+
+    /* Tabs */
+    .mt-tabs-wrap{margin-top:18px;border-bottom:1px solid #dfd3b5;overflow-x:auto;scrollbar-width:none}
+    .mt-tabs-wrap::-webkit-scrollbar{display:none}
+    .mt-tabs{display:flex;gap:4px;min-width:max-content}
+    .mt-tab{display:inline-flex;align-items:center;gap:6px;padding:11px 14px;border:0;border-bottom:2.5px solid transparent;background:transparent;color:#5c6560;font-size:14px;font-weight:800;transition:color .15s ease,border-color .15s ease}
+    .mt-tab:hover{color:#087f5b}
+    .mt-tab.is-active{border-bottom-color:#087f5b;color:#087f5b}
+    .mt-live-tag{padding:1px 7px;border-radius:999px;background:#dc2626;color:#fff;font-size:11px;font-weight:800}
+
+    /* Filters */
+    .mt-filters{margin:14px 0;display:grid;gap:10px}
+    .mt-search{position:relative}
+    .mt-search svg{position:absolute;right:12px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:#7a7f7c;pointer-events:none}
+    .mt-search input{width:100%;box-sizing:border-box;padding:10px 38px 10px 12px;border-radius:12px;border:1px solid #d7c796;background:#fffdf6;color:#1f2a26;font-size:14px;outline:none}
+    .mt-search input:focus{border-color:#087f5b}
+    .mt-chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+    .mt-chips::-webkit-scrollbar{display:none}
+    .mt-chip{flex-shrink:0;padding:6px 14px;border-radius:999px;border:1px solid #dfd3b5;background:#fffdf6;color:#3f4743;font-size:13px;font-weight:700;transition:all .15s ease}
+    .mt-chip:hover{border-color:#b8862b}
+    .mt-chip.is-active{background:#087f5b;border-color:#087f5b;color:#fff}
+
+    /* Match Sections & Cards */
+    .mt-groups{display:grid;gap:22px}
+    .mt-group-title{display:flex;align-items:center;gap:10px;margin:0 0 10px;font-size:15px;font-weight:900;color:#174f3d}
+    .mt-group-line{flex:1;height:1px;background:#dfd3b5}
+    .mt-group-count{font-size:12px;font-weight:700;color:#6c7571}
+    .mt-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    @media(max-width:680px){.mt-grid{grid-template-columns:1fr}}
+    .mt-card{width:100%;text-align:right;border-radius:18px;padding:14px;border:1px solid #e5dcc4;background:#fffdf6;box-shadow:0 6px 18px rgba(91,69,24,.06);transition:transform .15s ease,border-color .15s ease,box-shadow .15s ease;color:#1f2a26}
+    .mt-card:hover{transform:translateY(-2px);border-color:#087f5b;box-shadow:0 12px 24px rgba(8,127,91,.12)}
+    .mt-card.is-live{border-color:rgba(220,38,38,.45);background:linear-gradient(145deg,#fff5f5,#fffdf6)}
+    .mt-card.is-fav{border-color:rgba(217,154,30,.5);background:linear-gradient(145deg,#fffbef,#fffdf6)}
+    .mt-card-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;font-size:12px;color:#66706b}
+    .mt-card-comp{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .mt-card-body{display:flex;align-items:flex-start;gap:8px}
+    .mt-team{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+    .mt-team.is-dim{opacity:.52}
+    .mt-team-name{display:inline-flex;align-items:center;gap:4px;font-size:13.5px;font-weight:800;line-height:1.35;color:#1f2a26}
+    .mt-team-name svg{width:12px;height:12px;fill:#f5b82e;color:#d99a1e;flex-shrink:0}
+    .mt-score-box{width:92px;flex-shrink:0;text-align:center;padding-top:6px}
+    .mt-score{font-size:24px;font-weight:900;color:#173d2e;line-height:1.1}
+    .mt-kick{font-size:17px;font-weight:900;color:#087f5b;white-space:nowrap}
+    .mt-subtime{margin-top:4px;font-size:11px;color:#6c7571}
+    .mt-pen{margin-top:8px;text-align:center;font-size:12px;font-weight:700;color:#a16207}
+    .mt-venue{display:flex;align-items:center;justify-content:center;gap:5px;margin-top:12px;padding-top:10px;border-top:1px solid #ede5d0;font-size:12px;color:#66706b}
+    .mt-venue svg{width:14px;height:14px;color:#087f5b;flex-shrink:0}
+    .mt-venue span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+    .mt-empty{border:1px dashed #cfc3a2;border-radius:18px;padding:42px 20px;text-align:center;color:#656e6a;background:rgba(255,253,246,.7)}
+    .mt-empty-ico{font-size:36px;margin-bottom:8px}
+    .mt-more-btn{margin-top:16px;width:100%;padding:12px;border-radius:12px;border:1px solid #d7c796;background:#fffdf6;color:#087f5b;font-size:14px;font-weight:800}
+    .mt-more-btn:hover{background:#edf7f2}
+
+    /* Standings Table */
+    .mt-league-sec{display:grid;gap:24px;margin-top:16px}
+    .mt-table-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+    .mt-table-head h2{margin:0;font-size:19px;font-weight:900;color:#173d2e}
+    .mt-table-note{font-size:12px;color:#b45309;font-weight:700}
+    .mt-table-wrap{overflow-x:auto;border-radius:18px;border:1px solid #e5dcc4;background:#fffdf6;box-shadow:0 6px 18px rgba(91,69,24,.06)}
+    .mt-table{width:100%;border-collapse:collapse;font-size:13.5px}
+    .mt-table th{background:#f5efe0;color:#5c4a1c;font-size:12px;font-weight:800;padding:10px 8px;white-space:nowrap}
+    .mt-table td{padding:9px 8px;border-top:1px solid #efe7d4;text-align:center;white-space:nowrap}
+    .mt-table td.right,.mt-table th.right{text-align:right}
+    .mt-table tr.is-fav{background:rgba(245,184,46,.14)}
+    .mt-table-team{display:inline-flex;align-items:center;gap:8px;font-weight:800;color:#1f2a26}
+    .mt-pts{font-weight:900;color:#087f5b;font-size:15px}
+    .mt-form{display:inline-flex;gap:4px}
+    .mt-dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+    .mt-dot.W{background:#10b981}.mt-dot.D{background:#94a3b8}.mt-dot.L{background:#ef4444}
+    @media(max-width:640px){.mt-hide-sm{display:none}}
+    @media(max-width:860px){.mt-hide-md{display:none}}
+    .mt-round-bar{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:14px}
+    .mt-round-btn{width:38px;height:38px;border-radius:50%;border:1px solid #d7c796;background:#fffdf6;color:#173d2e;display:grid;place-items:center}
+    .mt-round-btn:disabled{opacity:.35;cursor:not-allowed}
+    .mt-round-select{padding:8px 16px;border-radius:999px;border:1px solid #d7c796;background:#fffdf6;color:#173d2e;font-size:14px;font-weight:800;outline:none}
+    .mt-disclaimer{margin:8px 0 0;font-size:12px;color:#6c7571}
+
+    /* Footer note inside tool */
+    .mt-foot{margin-top:26px;padding-top:14px;border-top:1px solid #dfd3b5;text-align:center;font-size:12px;color:#6c7571;line-height:1.7}
+    .mt-foot p{margin:2px 0}
+
+    /* Modal */
+    .mt-modal-bg{position:fixed;inset:0;z-index:1200;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.65);backdrop-filter:blur(4px);padding:0}
+    @media(min-width:640px){.mt-modal-bg{align-items:center;padding:16px}}
+    .mt-modal{width:100%;max-width:500px;max-height:92vh;overflow-y:auto;border-radius:24px 24px 0 0;border:1px solid #e5dcc4;background:#fffdf6;padding:20px;color:#1f2a26;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+    @media(min-width:640px){.mt-modal{border-radius:24px}}
+    .mt-modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+    .mt-modal-close{width:34px;height:34px;border-radius:50%;border:0;background:#f0ead8;color:#2b210d;display:grid;place-items:center}
+    .mt-modal-teams{display:flex;align-items:center;gap:10px;text-align:center}
+    .mt-modal-team{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;font-weight:900;font-size:15px}
+    .mt-modal-score{font-size:28px;font-weight:900;color:#173d2e}
+    .mt-modal-goals{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0;padding:10px 0;border-block:1px solid #e5dcc4;font-size:13px}
+    .mt-modal-goals ul{list-style:none;margin:0;padding:0;display:grid;gap:4px;text-align:center}
+    .mt-modal-info{display:grid;gap:8px;margin-top:16px;font-size:13.5px}
+    .mt-info-row{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:#f5efe0}
+    .mt-info-row svg{width:18px;height:18px;color:#087f5b;flex-shrink:0}
+    .mt-info-row a{color:#087f5b;font-weight:800;text-decoration:none;margin-inline-start:auto}
+    .mt-modal-actions{display:flex;gap:8px;margin-top:14px}
+    .mt-modal-actions button{flex:1;padding:11px;border-radius:12px;border:0;font-size:14px;font-weight:800}
+    .mt-btn-primary{background:#087f5b;color:#fff}
+    .mt-btn-primary:hover{background:#06694b}
+    .mt-btn-soft{background:#ece5d3;color:#1f2a26}
+
+    /* Toast */
+    .mt-toast-root{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:1300;pointer-events:none}
+    .mt-toast{padding:9px 18px;border-radius:999px;background:#0f241c;color:#a7f3d0;border:1px solid rgba(52,211,153,.4);font-size:12.5px;font-weight:800;box-shadow:0 12px 30px rgba(0,0,0,.35)}
+
+    /* Night Theme */
+    html[data-theme="night"] .mt-wrap{color:#e6eaee}
+    html[data-theme="night"] .mt-top{background:linear-gradient(135deg,#20262b,#1a2024);border-color:#343f48;box-shadow:0 14px 36px rgba(0,0,0,.35)}
+    html[data-theme="night"] .mt-kicker{background:rgba(212,168,75,.14);border-color:rgba(212,168,75,.32);color:#f0c975}
+    html[data-theme="night"] .mt-brand h1,html[data-theme="night"] .mt-group-title,html[data-theme="night"] .mt-table-head h2,html[data-theme="night"] .mt-score{color:#4ecda4}
+    html[data-theme="night"] .mt-brand p,html[data-theme="night"] .mt-group-count,html[data-theme="night"] .mt-subtime,html[data-theme="night"] .mt-venue,html[data-theme="night"] .mt-disclaimer,html[data-theme="night"] .mt-foot{color:#a8b2bb}
+    html[data-theme="night"] .mt-fav-pill,html[data-theme="night"] .mt-icon-btn,html[data-theme="night"] .mt-search input,html[data-theme="night"] .mt-chip,html[data-theme="night"] .mt-card,html[data-theme="night"] .mt-empty,html[data-theme="night"] .mt-more-btn,html[data-theme="night"] .mt-table-wrap,html[data-theme="night"] .mt-round-btn,html[data-theme="night"] .mt-round-select,html[data-theme="night"] .mt-modal{background:#1f252a;border-color:#323c44;color:#e6eaee}
+    html[data-theme="night"] .mt-card.is-live{background:linear-gradient(145deg,#331e1f,#1f252a);border-color:rgba(248,113,113,.45)}
+    html[data-theme="night"] .mt-card.is-fav{background:linear-gradient(145deg,#2e281a,#1f252a);border-color:rgba(245,184,46,.42)}
+    html[data-theme="night"] .mt-team-name,html[data-theme="night"] .mt-table-team,html[data-theme="night"] .mt-modal-score{color:#f1f5f9}
+    html[data-theme="night"] .mt-card-head{color:#a8b2bb}
+    html[data-theme="night"] .mt-venue{border-top-color:#2f3840}
+    html[data-theme="night"] .mt-tabs-wrap,html[data-theme="night"] .mt-group-line,html[data-theme="night"] .mt-foot{border-color:#2f3840}
+    html[data-theme="night"] .mt-group-line{background:#2f3840}
+    html[data-theme="night"] .mt-tab{color:#a8b2bb}
+    html[data-theme="night"] .mt-tab.is-active{color:#4ecda4;border-bottom-color:#4ecda4}
+    html[data-theme="night"] .mt-chip.is-active{background:#087f5b;border-color:#087f5b;color:#fff}
+    html[data-theme="night"] .mt-table th{background:#171c20;color:#d7b15b}
+    html[data-theme="night"] .mt-table td{border-top-color:#2d363e}
+    html[data-theme="night"] .mt-info-row{background:#171c20}
+    html[data-theme="night"] .mt-modal-close,html[data-theme="night"] .mt-btn-soft{background:#2a333a;color:#e6eaee}
+    html[data-theme="night"] .mt-banner.is-warn{background:#2c2515;border-color:#614e22;color:#f3d280}
+    html[data-theme="night"] .mt-banner.is-info{background:#152530;border-color:#2b4f66;color:#93d2f5}
+    html[data-theme="night"] .mt-pill.live{background:rgba(239,68,68,.24);color:#fca5a5}
+    html[data-theme="night"] .mt-pill.finished{background:rgba(148,163,184,.2);color:#cbd5e1}
+    html[data-theme="night"] .mt-pill.upcoming{background:rgba(78,205,164,.16);color:#4ecda4}
+  </style>
+  <script src="/assets/bardy-pwa.js?v=pwa-1" defer></script>
+</head>
+<body data-app="matches">
+  <header class="top">
+    <button class="mobile-menu-button" type="button" data-menu-open aria-label="فتح قائمة بردي">☰</button>
+    <a href="/" class="top-brand"><img class="logo-image" src="/assets/bardy-logo.webp" alt="بردي"></a>
+    <span>أدوات بردي</span>
+  </header>
+
+  <main class="app-page mt-wrap" id="mt-app">
+    <div class="mt-top">
+      <div class="mt-brand">
+        <span class="mt-brand-ico" aria-hidden="true">⚽</span>
+        <div>
+          <span class="mt-kicker">أداة يومية · بتوقيت القاهرة</span>
+          <h1>ماتشات مصر</h1>
+          <p id="season-subtitle">الدوري المصري، أفريقيا، ومنتخب مصر</p>
+        </div>
+      </div>
+      <div class="mt-controls">
+        <label class="mt-fav-pill" id="fav-pill">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+          </svg>
+          <select id="fav-select" aria-label="فريقك المفضل">
+            <option value="">فريقك المفضل</option>
+          </select>
+        </label>
+        <button id="refresh-btn" class="mt-icon-btn" type="button" aria-label="تحديث" title="تحديث البيانات">
+          <svg id="refresh-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"></path>
+            <path d="M21 3v5h-5"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div id="banners" class="mt-banners"></div>
+    <div id="hero-container"></div>
+
+    <nav class="mt-tabs-wrap" aria-label="أقسام الماتشات">
+      <div id="tabs-bar" class="mt-tabs"></div>
+    </nav>
+
+    <div id="filters-container" class="mt-filters">
+      <div class="mt-search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input id="search-input" type="text" placeholder="دوّر على فريق أو ملعب…" aria-label="ابحث عن فريق أو ملعب" />
+      </div>
+      <div id="comps-bar" class="mt-chips"></div>
+    </div>
+
+    <section id="main-content" aria-live="polite"></section>
+
+    <div class="mt-foot">
+      <p id="updated-at-text"></p>
+      <p>البيانات من TheSportsDB (الدوري المصري) و ESPN (أفريقيا والمنتخب). النتائج المباشرة قد تتأخر قليلًا عن الملعب.</p>
+    </div>
+  </main>
+
+  <div id="modal-root"></div>
+  <div id="toast-root" class="mt-toast-root"></div>
+
+  <footer>
+    <span>بردي — أدوات يومية بلمسة مصرية</span>
+    <span><a href="/">الرئيسية</a> · <a href="/tools/weather">الطقس</a> · <a href="/tools/currencies">العملات</a> · <a href="/tools/calc">الحاسبة</a> · <a href="/about">عن بردي</a></span>
+  </footer>
+
+  <script src="/assets/bardy-shell.js?v=fix-4"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      const TZ = "Africa/Cairo";
+      const LOC = "ar-EG-u-nu-latn";
+      const HOUR = 3_600_000;
+      const DAY = 86_400_000;
+      const TOTAL_ROUNDS = 38;
+      const LEAGUE_ID = "4829";
+      const SDB_BASE = "https://www.thesportsdb.com/api/v1/json/123/";
+      const ESPN_HOSTS = ["https://site.web.api.espn.com", "https://site.api.espn.com"];
+
+      const TEAMS = {
+        "Al Ahly": "الأهلي",
+        Zamalek: "الزمالك",
+        Pyramids: "بيراميدز",
+        "Pyramids FC": "بيراميدز",
+        "Al Masry": "المصري",
+        "Al Masry Club": "المصري",
+        "Al Ittihad Alexandria": "الاتحاد السكندري",
+        Smouha: "سموحة",
+        ENPPI: "إنبي",
+        "National Bank of Egypt": "البنك الأهلي",
+        "El Gouna": "الجونة",
+        "Ghazl El Mahalla": "غزل المحلة",
+        "Al-Mokawloon al-Arab": "المقاولون العرب",
+        "Abou Qir Fertilizers": "أبو قير للأسمدة",
+        "El Qanah": "القناة",
+        Petrojet: "بتروجت",
+        "Modern Sport": "مودرن سبورت",
+        ZED: "زد",
+        "ZED FC": "زد",
+        "Wadi Degla": "وادي دجلة",
+        "Asyut Petroleum": "بترول أسيوط",
+        "Tala'ea El Gaish": "طلائع الجيش",
+        "Ceramica Cleopatra": "سيراميكا كليوباترا",
+        Ismaily: "الإسماعيلي",
+        "Haras El Hodoud": "حرس الحدود",
+        "Kahraba Ismailia": "كهرباء الإسماعيلية",
+        Pharco: "فاركو",
+        Egypt: "مصر",
+        Algeria: "الجزائر",
+        Morocco: "المغرب",
+        Tunisia: "تونس",
+        Libya: "ليبيا",
+        Sudan: "السودان",
+        "South Sudan": "جنوب السودان",
+        Malawi: "مالاوي",
+        Angola: "أنجولا",
+        Nigeria: "نيجيريا",
+        Senegal: "السنغال",
+        Ghana: "غانا",
+        Cameroon: "الكاميرون",
+        "Ivory Coast": "كوت ديفوار",
+        Mali: "مالي",
+        "Burkina Faso": "بوركينا فاسو",
+        "South Africa": "جنوب أفريقيا",
+        Zimbabwe: "زيمبابوي",
+        Ethiopia: "إثيوبيا",
+        "Cape Verde": "الرأس الأخضر",
+        Benin: "بنين",
+        "Saudi Arabia": "السعودية",
+        Qatar: "قطر",
+        Jordan: "الأردن",
+        Spain: "إسبانيا",
+        Brazil: "البرازيل",
+        Argentina: "الأرجنتين",
+        Belgium: "بلجيكا",
+        Iran: "إيران",
+        Australia: "أستراليا",
+        "New Zealand": "نيوزيلندا",
+        Russia: "روسيا",
+        Uzbekistan: "أوزبكستان",
+        "United Arab Emirates": "الإمارات",
+        "Raja Casablanca": "الرجاء",
+        "Wydad Casablanca": "الوداد",
+        "RS Berkane": "نهضة بركان",
+        "AS FAR Rabat": "الجيش الملكي",
+        "Esperance de Tunis": "الترجي",
+        "Espérance de Tunis": "الترجي",
+        "Etoile du Sahel": "النجم الساحلي",
+        "USM Alger": "اتحاد العاصمة",
+        "CR Belouizdad": "شباب بلوزداد",
+        "MC Alger": "مولودية الجزائر",
+        "JS Kabylie": "شبيبة القبائل",
+        "Al Hilal Omdurman": "الهلال السوداني",
+        "Al Merrikh": "المريخ",
+        "Mamelodi Sundowns": "صن داونز",
+        "Orlando Pirates": "أورلاندو بايرتس",
+        "Kaizer Chiefs": "كايزر تشيفز",
+        "TP Mazembe": "مازيمبي",
+        "Simba SC": "سيمبا",
+        "Young Africans": "يانج أفريكانز",
+        "Petro de Luanda": "بترو أتلتيكو",
+      };
+
+      const VENUES = {
+        "Cairo International Stadium": "استاد القاهرة الدولي",
+        "30 June Stadium": "استاد الدفاع الجوي (30 يونيو)",
+        "Petrosport Stadium": "استاد بتروسبورت",
+        "Al Salam Stadium": "استاد السلام",
+        "Suez Stadium": "استاد السويس الجديد",
+        "Alexandria Stadium": "استاد الإسكندرية",
+        "Borg El Arab Stadium": "استاد برج العرب",
+        "Gehaz El Reyada Stadium": "استاد جهاز الرياضة العسكري",
+        "Khaled Bichara Stadium": "استاد خالد بشارة بالجونة",
+        "El Mahalla Stadium": "استاد المحلة",
+        "Al-Mokawloon al-Arab Stadium": "استاد المقاولون العرب",
+        "Asyut Petroleum Stadium": "استاد بترول أسيوط",
+        "Arab Contractors Stadium": "استاد المقاولون العرب",
+        "Ismailia Stadium": "استاد الإسماعيلية",
+      };
+
+      const ALIASES = {
+        "Pyramids FC": "Pyramids",
+        "Al Masry Club": "Al Masry",
+        "ZED FC": "ZED",
+      };
+
+      const EGYPTIAN_SIDES = new Set([
+        "Egypt", "Al Ahly", "Zamalek", "Pyramids FC", "Pyramids",
+        "Al Masry", "Al Masry Club", "ZED FC", "Ceramica Cleopatra", "Smouha", "Ismaily",
+      ]);
+
+      const FAVORITES = [
+        "Al Ahly", "Zamalek", "Pyramids", "Al Masry", "Al Ittihad Alexandria",
+        "Smouha", "ENPPI", "National Bank of Egypt", "El Gouna", "Ghazl El Mahalla",
+        "Al-Mokawloon al-Arab", "Ceramica Cleopatra", "Modern Sport", "ZED",
+        "Wadi Degla", "Petrojet", "Tala'ea El Gaish", "Asyut Petroleum",
+        "Abou Qir Fertilizers", "El Qanah", "Egypt",
+      ];
+
+      const ESPN_LEAGUES = [
+        { slug: "caf.champions", comp: "cafcl", name: "دوري أبطال أفريقيا" },
+        { slug: "caf.confed", comp: "cafcc", name: "الكونفدرالية الأفريقية" },
+        { slug: "caf.nations_qual", comp: "national", name: "تصفيات أمم أفريقيا" },
+        { slug: "caf.nations", comp: "national", name: "كأس أمم أفريقيا" },
+        { slug: "fifa.world", comp: "national", name: "كأس العالم" },
+        { slug: "fifa.friendly", comp: "national", name: "مباراة ودية دولية" },
+      ];
+
+      const LIVE_CODES = {
+        "1H": "الشوط الأول", HT: "بين الشوطين", "2H": "الشوط الثاني",
+        ET: "وقت إضافي", BT: "استراحة", P: "ركلات ترجيح", LIVE: "مباشر",
+      };
+
+      const TABS = [
+        ["today", "ماتشات النهارده"],
+        ["upcoming", "الجاية"],
+        ["results", "النتائج"],
+        ["league", "الدوري والترتيب"],
+      ];
+
+      const COMPS = [
+        ["all", "الكل"],
+        ["league", "الدوري المصري"],
+        ["cafcl", "أبطال أفريقيا"],
+        ["cafcc", "الكونفدرالية"],
+        ["national", "المنتخب"],
+      ];
+
+      const canonical = (name) => ALIASES[name] ?? name;
+      const teamAr = (name) => TEAMS[canonical(name)] ?? TEAMS[name] ?? name;
+      const venueAr = (name) => (name ? VENUES[name] ?? name : undefined);
+
+      const timeF = new Intl.DateTimeFormat(LOC, { timeZone: TZ, hour: "numeric", minute: "2-digit" });
+      const dayF = new Intl.DateTimeFormat(LOC, { timeZone: TZ, weekday: "long", day: "numeric", month: "long" });
+      const keyF = new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" });
+
+      const fmtTime = (t) => (Number.isFinite(t) ? timeF.format(t) : "--:--");
+      const fmtDay = (t) => (Number.isFinite(t) ? dayF.format(t) : "");
+      const dayKey = (t) => (Number.isFinite(t) ? keyF.format(t) : "invalid");
+
+      function dayLabel(t) {
+        const k = dayKey(t);
+        const now = Date.now();
+        if (k === dayKey(now)) return "النهارده";
+        if (k === dayKey(now + DAY)) return "بكرة";
+        if (k === dayKey(now - DAY)) return "امبارح";
+        return fmtDay(t);
+      }
+
+      function esc(str) {
+        return String(str ?? "")
+          .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+      }
+
+      function normAr(s) {
+        return String(s ?? "").toLowerCase()
+          .replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي");
+      }
+
+      function mapsUrl(m) {
+        return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([m.venue, m.city].filter(Boolean).join(", "))}`;
+      }
+
+      function hasScore(m) {
+        return (m.status === "live" || m.status === "finished") && m.homeScore !== null && m.awayScore !== null;
+      }
+
+      function currentSeason(now = new Date()) {
+        const y = now.getFullYear();
+        const start = now.getMonth() >= 6 ? y : y - 1;
+        return { start, label: `${start}-${start + 1}` };
+      }
+
+      function showToast(msg) {
+        const root = document.getElementById("toast-root");
+        if (!root) return;
+        root.innerHTML = `<div class="mt-toast">${esc(msg)}</div>`;
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => { root.innerHTML = ""; }, 2200);
+      }
+
+      function downloadIcs(m) {
+        const stamp = (t) => new Date(t).toISOString().replace(/[-:]|\.\d{3}/g, "");
+        const ics = [
+          "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//bardy-matchat//AR",
+          "BEGIN:VEVENT", `UID:${m.id}@bardy-matchat`,
+          `DTSTAMP:${stamp(Date.now())}`, `DTSTART:${stamp(m.start)}`, `DTEND:${stamp(m.start + 2 * HOUR)}`,
+          `SUMMARY:${m.home.ar} × ${m.away.ar} - ${m.compName}`,
+          `LOCATION:${m.venueAr ?? ""}`,
+          "BEGIN:VALARM", "TRIGGER:-PT30M", "ACTION:DISPLAY", "DESCRIPTION:الماتش بعد نص ساعة", "END:VALARM",
+          "END:VEVENT", "END:VCALENDAR",
+        ].join("\r\n");
+        const url = URL.createObjectURL(new Blob([ics], { type: "text/calendar" }));
+        const a = document.createElement("a");
+        a.href = url; a.download = "match.ics"; a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast("تم تنزيل ملف التذكير (.ics)");
+      }
+
+      function shareText(m) {
+        const score = m.homeScore !== null && m.status !== "upcoming" ? `${m.homeScore} - ${m.awayScore}` : "×";
+        return `${m.home.ar} ${score} ${m.away.ar}\n${m.compName}\n${fmtDay(m.start)} - ${fmtTime(m.start)} بتوقيت القاهرة${m.venueAr ? `\n📍 ${m.venueAr}` : ""}`;
+      }
+
+      async function copyFallback(text) {
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+            return true;
+          }
+        } catch (_) {}
+        try {
+          const ta = document.createElement("textarea");
+          ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+          document.body.appendChild(ta); ta.select();
+          const ok = document.execCommand("copy");
+          document.body.removeChild(ta);
+          return ok;
+        } catch (_) { return false; }
+      }
+
+      const CACHE_PREFIX = "matchat:v1:";
+      function readCache(key) {
+        try {
+          const raw = localStorage.getItem(CACHE_PREFIX + key);
+          return raw ? JSON.parse(raw) : null;
+        } catch (_) { return null; }
+      }
+      function writeCache(key, v) {
+        try { localStorage.setItem(CACHE_PREFIX + key, JSON.stringify({ t: Date.now(), v })); } catch (_) {}
+      }
+
+      const LOG_KEY = "matchat:reqlog";
+      const MAX_PER_MIN = 22;
+      let blockedUntil = 0;
+      const queue = [];
+      let pumping = false;
+      const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+      function recentRequests() {
+        try {
+          const log = JSON.parse(localStorage.getItem(LOG_KEY) || "[]");
+          return Array.isArray(log) ? log.filter((t) => Date.now() - t < 60_000) : [];
+        } catch (_) { return []; }
+      }
+
+      async function pump() {
+        if (pumping) return;
+        pumping = true;
+        while (queue.length) {
+          if (Date.now() < blockedUntil) await sleep(blockedUntil - Date.now());
+          const log = recentRequests();
+          if (log.length >= MAX_PER_MIN) {
+            await sleep(60_000 - (Date.now() - log[0]) + 500);
+            continue;
+          }
+          queue.sort((a, b) => b.priority - a.priority);
+          const job = queue.shift();
+          log.push(Date.now());
+          try { localStorage.setItem(LOG_KEY, JSON.stringify(log)); } catch (_) {}
+          await job.run();
+          await sleep(350);
+        }
+        pumping = false;
+      }
+
+      function sdbRequest(path, priority) {
+        return new Promise((resolve, reject) => {
+          const enqueue = (retries) => {
+            queue.push({
+              priority,
+              run: async () => {
+                try {
+                  const res = await fetch(SDB_BASE + path);
+                  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                  resolve(await res.json());
+                } catch (e) {
+                  if (retries > 0) {
+                    const isRateLimit = e instanceof Error && /HTTP 429/.test(e.message);
+                    const isNetworkOrCors = e instanceof TypeError;
+                    if (isRateLimit || (isNetworkOrCors && retries === 1)) blockedUntil = Date.now() + 62_000;
+                    else await sleep(3_000);
+                    enqueue(retries - 1);
+                  } else reject(e);
+                }
+              },
+            });
+          };
+          enqueue(2);
+          pump();
+        });
+      }
+
+      function statusOf(code, postponed, start) {
+        if (postponed === "yes" || ["PST", "POSTP", "CANC", "ABD"].includes(code)) return "postponed";
+        if (["FT", "AET", "PEN", "AWD", "WO", "MATCH FINISHED"].includes(code)) return "finished";
+        const age = Date.now() - start;
+        if (code in LIVE_CODES) return age > 3.5 * HOUR ? "pending" : "live";
+        return age > 5 * 60_000 ? "pending" : "upcoming";
+      }
+
+      function sdbToMatch(e) {
+        if (!e || (!e.strTimestamp && !e.dateEvent)) return null;
+        const iso = e.strTimestamp ?? `${e.dateEvent}T${e.strTime || "00:00:00"}`;
+        const start = Date.parse(/Z|[+-]\d\d:\d\d$/.test(iso) ? iso : iso + "Z");
+        if (!Number.isFinite(start)) return null;
+        const code = (e.strStatus || "").toUpperCase();
+        return {
+          id: "sdb-" + e.idEvent,
+          comp: "league",
+          compName: "الدوري المصري الممتاز",
+          round: Number(e.intRound) || undefined,
+          start,
+          home: { name: canonical(e.strHomeTeam), ar: teamAr(e.strHomeTeam), badge: e.strHomeTeamBadge },
+          away: { name: canonical(e.strAwayTeam), ar: teamAr(e.strAwayTeam), badge: e.strAwayTeamBadge },
+          homeScore: e.intHomeScore === null || e.intHomeScore === "" ? null : Number(e.intHomeScore),
+          awayScore: e.intAwayScore === null || e.intAwayScore === "" ? null : Number(e.intAwayScore),
+          status: statusOf(code, e.strPostponed, start),
+          clock: LIVE_CODES[code],
+          venue: e.strVenue,
+          venueAr: venueAr(e.strVenue),
+          city: e.strCity,
+          source: "TheSportsDB",
+        };
+      }
+
+      function roundTtl(matches) {
+        if (!matches.length) return 6 * HOUR;
+        const now = Date.now();
+        const active = matches.some((m) => m.status === "live" || (now > m.start - 10 * 60_000 && now < m.start + 4 * HOUR && m.status !== "finished"));
+        if (active) return 45_000;
+        if (matches.every((m) => m.status === "finished")) return 24 * HOUR;
+        const future = matches.filter((m) => m.start > now).map((m) => m.start);
+        if (!future.length) return 2 * HOUR;
+        return Math.min(...future) - now < DAY ? 5 * 60_000 : 2 * HOUR;
+      }
+
+      function cachedRound(seasonLabel, round) {
+        const c = readCache(`round:${seasonLabel}:${round}`);
+        if (!c || !Array.isArray(c.v)) return null;
+        const matches = c.v.map(sdbToMatch).filter(Boolean);
+        return { matches, fresh: Date.now() - c.t < roundTtl(matches), at: c.t };
+      }
+
+      async function fetchRound(seasonLabel, round, priority = 1, force = false) {
+        const cached = cachedRound(seasonLabel, round);
+        if (cached && cached.fresh && !force) return cached;
+        const data = await sdbRequest(`eventsround.php?id=${LEAGUE_ID}&r=${round}&s=${seasonLabel}`, priority);
+        const events = data && Array.isArray(data.events) ? data.events : [];
+        writeCache(`round:${seasonLabel}:${round}`, events);
+        return { matches: events.map(sdbToMatch).filter(Boolean), fresh: true, at: Date.now() };
+      }
+
+      async function fetchCurrentRounds(seasonLabel) {
+        const key = `current:${seasonLabel}`;
+        const c = readCache(key);
+        if (c && Date.now() - c.t < HOUR) return c.v;
+        try {
+          const [past, next] = await Promise.all([
+            sdbRequest(`eventspastleague.php?id=${LEAGUE_ID}`, 10),
+            sdbRequest(`eventsnextleague.php?id=${LEAGUE_ID}`, 10),
+          ]);
+          const p = Number(past?.events?.[0]?.intRound) || 0;
+          const n = Number(next?.events?.[0]?.intRound) || 0;
+          const v = { past: p || n || 1, next: n || p || 1 };
+          if (p || n) writeCache(key, v);
+          return v;
+        } catch (e) {
+          if (c) return c.v;
+          throw e;
+        }
+      }
+
+      async function getScoreboard(slug, year) {
+        let error;
+        for (const host of ESPN_HOSTS) {
+          try {
+            const res = await fetch(`${host}/apis/site/v2/sports/soccer/${slug}/scoreboard?dates=${year}&limit=500`);
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            return await res.json();
+          } catch (e) { error = e; }
+        }
+        throw error;
+      }
+
+      function espnToMatch(e, comp, compName) {
+        const c = e.competitions?.[0];
+        const home = c?.competitors?.find((x) => x.homeAway === "home");
+        const away = c?.competitors?.find((x) => x.homeAway === "away");
+        if (!home || !away) return null;
+        if (![home, away].some((x) => EGYPTIAN_SIDES.has(x.team?.displayName))) return null;
+        const start = Date.parse(e.date);
+        if (!Number.isFinite(start)) return null;
+        const type = (c.status ?? e.status)?.type;
+        const name = type?.name || "";
+        let status = type?.state === "in" ? "live" : type?.state === "post" ? "finished" : "upcoming";
+        if (/POSTPONED|CANCELED|ABANDONED|SUSPENDED/.test(name)) status = "postponed";
+        const side = (x) => { const n = canonical(x.team.displayName); return { name: n, ar: teamAr(n), badge: x.team.logo }; };
+        const scored = status === "live" || status === "finished";
+        const goals = (c.details ?? []).filter((d) => d.scoringPlay && !d.shootout).map((d) => ({
+          minute: d.clock?.displayValue ?? "",
+          player: d.athletesInvolved?.[0]?.displayName ?? "هدف",
+          side: d.team?.id === home.team.id ? "home" : "away",
+          note: d.ownGoal ? "عكسي" : d.penaltyKick ? "ض.ج" : undefined,
+        }));
+        return {
+          id: "espn-" + e.id, comp, compName, start,
+          home: side(home), away: side(away),
+          homeScore: scored ? Number(home.score) : null,
+          awayScore: scored ? Number(away.score) : null,
+          penalties: home.shootoutScore != null && away.shootoutScore != null ? `ركلات الترجيح ${home.shootoutScore} - ${away.shootoutScore}` : undefined,
+          status,
+          clock: status === "live" ? (name === "STATUS_HALFTIME" ? "بين الشوطين" : c.status?.displayClock) : undefined,
+          venue: c.venue?.fullName, venueAr: venueAr(c.venue?.fullName), city: c.venue?.address?.city,
+          goals, source: "ESPN",
+        };
+      }
+
+      async function fetchLeagueYear(l, year, force) {
+        const key = `espn:${l.slug}:${year}`;
+        const c = readCache(key);
+        const now = Date.now();
+        if (c && !force) {
+          const hot = c.v.some((m) => m.status !== "finished" && now > m.start - 600_000 && now < m.start + 4 * HOUR);
+          if (now - c.t < (hot ? 40_000 : 30 * 60_000)) return c.v;
+        }
+        try {
+          const data = await getScoreboard(l.slug, year);
+          const matches = (data.events ?? []).map((e) => espnToMatch(e, l.comp, l.name)).filter(Boolean);
+          writeCache(key, matches);
+          return matches;
+        } catch (e) {
+          if (c) return c.v;
+          throw e;
+        }
+      }
+
+      async function fetchEspn(seasonStart, force = false) {
+        const jobs = ESPN_LEAGUES.flatMap((l) => [seasonStart, seasonStart + 1].map((y) => fetchLeagueYear(l, y, force)));
+        const results = await Promise.allSettled(jobs);
+        const map = new Map();
+        results.forEach((r) => { if (r.status === "fulfilled") r.value.forEach((m) => map.set(m.id, m)); });
+        return { matches: [...map.values()], failed: results.filter((r) => r.status === "rejected").length, total: jobs.length };
+      }
+
+      const state = {
+        season: currentSeason(),
+        rounds: {},
+        espn: [],
+        current: null,
+        leagueError: false,
+        espnError: false,
+        espnLoading: true,
+        updatedAt: null,
+        mountedAt: Date.now(),
+        tab: "today",
+        comp: "all",
+        query: "",
+        favorite: (() => { try { return localStorage.getItem("matchat:fav") || ""; } catch (_) { return ""; } })(),
+        onlyFav: false,
+        limit: 20,
+        openId: null,
+        pickedRound: null,
+        inflight: new Set(),
+        wanted: new Map(),
+      };
+
+      function getAllMatches() {
+        const map = new Map();
+        Object.values(state.rounds).forEach((list) => list.forEach((m) => map.set(m.id, m)));
+        state.espn.forEach((m) => map.set(m.id, m));
+        return [...map.values()].sort((a, b) => a.start - b.start);
+      }
+
+      function getHero(matches) {
+        const big = ["Al Ahly", "Zamalek", "Pyramids", "Egypt"];
+        const rank = (m) => {
+          const names = [m.home.name, m.away.name];
+          if (state.favorite && names.includes(state.favorite)) return 0;
+          return names.some((n) => big.includes(n)) ? 1 : 2;
+        };
+        const live = matches.filter((m) => m.status === "live").sort((a, b) => rank(a) - rank(b));
+        if (live.length) return live[0];
+        const next = matches.filter((m) => m.status === "upcoming");
+        if (!next.length) return null;
+        const mine = next.find((m) => rank(m) === 0 && m.start - next[0].start < 7 * DAY);
+        if (mine) return mine;
+        const sameDay = next.filter((m) => dayKey(m.start) === dayKey(next[0].start));
+        return sameDay.sort((a, b) => rank(a) - rank(b) || a.start - b.start)[0];
+      }
+
+      function buildTable(matches) {
+        const rows = new Map();
+        const get = (team) => {
+          let r = rows.get(team.name);
+          if (!r) { r = { team, p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, pts: 0, form: [] }; rows.set(team.name, r); }
+          return r;
+        };
+        [...matches].sort((a, b) => a.start - b.start).forEach((m) => {
+          const h = get(m.home), a = get(m.away);
+          if (m.status !== "finished" || m.homeScore === null || m.awayScore === null) return;
+          const apply = (r, f, ag) => {
+            r.p++; r.gf += f; r.ga += ag;
+            const res = f > ag ? "W" : f < ag ? "L" : "D";
+            if (res === "W") { r.w++; r.pts += 3; }
+            else if (res === "D") { r.d++; r.pts += 1; }
+            else r.l++;
+            r.form.push(res);
+          };
+          apply(h, m.homeScore, m.awayScore);
+          apply(a, m.awayScore, m.homeScore);
+        });
+        return [...rows.values()].sort((a, b) => b.pts - a.pts || (b.gf - b.ga) - (a.gf - a.ga) || b.gf - a.gf || a.team.ar.localeCompare(b.team.ar, "ar"));
+      }
+
+      async function loadRound(r, priority = 5, force = false) {
+        if (r < 1 || r > TOTAL_ROUNDS) return;
+        state.wanted.set(r, Math.max(priority, state.wanted.get(r) ?? 0));
+        const cached = cachedRound(state.season.label, r);
+        if (cached) { state.rounds[r] = cached.matches; render(); }
+        if (cached && cached.fresh && !force) return;
+        if (state.inflight.has(r)) return;
+        state.inflight.add(r);
+        try {
+          const res = await fetchRound(state.season.label, r, priority, force);
+          state.rounds[r] = res.matches; state.updatedAt = Date.now(); state.leagueError = false; render();
+        } catch (_) {
+          state.leagueError = true; render();
+        } finally { state.inflight.delete(r); }
+      }
+
+      async function loadEspn(force = false) {
+        try {
+          const res = await fetchEspn(state.season.start, force);
+          state.espn = res.matches; state.espnError = res.failed === res.total; state.espnLoading = false;
+          if (res.failed < res.total) state.updatedAt = Date.now();
+        } catch (_) {
+          state.espnError = true; state.espnLoading = false;
+        }
+        render();
+      }
+
+      async function loadLeague() {
+        try {
+          const c = await fetchCurrentRounds(state.season.label);
+          state.current = c; state.leagueError = false; render();
+          const lo = Math.min(c.past, c.next), hi = Math.max(c.past, c.next);
+          for (let r = lo; r <= hi; r++) loadRound(r, 9);
+          loadRound(hi + 1, 7); loadRound(lo - 1, 7); loadRound(hi + 2, 4); loadRound(hi + 3, 3);
+          for (let r = lo - 2; r >= 1; r--) loadRound(r, 2);
+        } catch (_) {
+          state.leagueError = true; render();
+        }
+      }
+
+      function refreshAll() {
+        const icon = document.getElementById("refresh-icon");
+        if (icon) icon.classList.add("mt-spin");
+        setTimeout(() => { if (icon) icon.classList.remove("mt-spin"); }, 1200);
+        loadEspn(true);
+        if (!state.current) loadLeague();
+        else {
+          loadRound(state.current.past, 10, true);
+          if (state.current.next !== state.current.past) loadRound(state.current.next, 10, true);
+        }
+      }
+
+      const CLUB_COLORS = {
+        "Al Ahly": ["#dc2626", "#991b1b"], Zamalek: ["#f8fafc", "#dc2626"], Pyramids: ["#1d4ed8", "#0f172a"],
+        "Al Masry": ["#16a34a", "#14532d"], "Al Ittihad Alexandria": ["#15803d", "#14532d"], Smouha: ["#2563eb", "#1e3a8a"],
+        ENPPI: ["#0284c7", "#0c4a6e"], "National Bank of Egypt": ["#ea580c", "#1e293b"], "El Gouna": ["#0f172a", "#f59e0b"],
+        "Ghazl El Mahalla": ["#0ea5e9", "#0369a1"], "Al-Mokawloon al-Arab": ["#facc15", "#111827"],
+        "Ceramica Cleopatra": ["#b91c1c", "#d97706"], "Modern Sport": ["#0284c7", "#0f172a"], ZED: ["#10b981", "#064e3b"],
+        Ismaily: ["#facc15", "#1e3a8a"], Petrojet: ["#1d4ed8", "#dc2626"], "Tala'ea El Gaish": ["#991b1b", "#1e293b"],
+        "Haras El Hodoud": ["#15803d", "#1e293b"], Pharco: ["#ea580c", "#0f172a"], "Wadi Degla": ["#eab308", "#111827"],
+        Egypt: ["#dc2626", "#111827"],
+      };
+      let TEAM_BADGES = {};
+      try {
+        const savedBadges = JSON.parse(localStorage.getItem("matchat:badges_v1") || "null");
+        if (savedBadges && Date.now() - savedBadges.t < 7 * DAY) TEAM_BADGES = savedBadges.v || {};
+      } catch (_) {}
+
+      async function loadTeamBadges() {
+        if (Object.keys(TEAM_BADGES).length >= 10) return;
+        try {
+          const res = await fetch(`${SDB_BASE}lookup_all_teams.php?id=${LEAGUE_ID}`);
+          if (!res.ok) return;
+          const data = await res.json();
+          const map = {};
+          (data?.teams ?? []).forEach((t) => {
+            const url = t.strBadge || t.strTeamBadge || t.strTeamLogo;
+            if (url && t.strTeam) { map[canonical(t.strTeam)] = url; map[t.strTeam] = url; }
+          });
+          if (Object.keys(map).length) {
+            TEAM_BADGES = { ...TEAM_BADGES, ...map };
+            try { localStorage.setItem("matchat:badges_v1", JSON.stringify({ t: Date.now(), v: TEAM_BADGES })); } catch (_) {}
+            render();
+          }
+        } catch (_) {}
+      }
+
+      function resolveBadge(team) {
+        return team.badge || TEAM_BADGES[canonical(team.name || "")] || TEAM_BADGES[team.name || ""] || "";
+      }
+
+      function fallbackCrest(team, szCls) {
+        const colors = CLUB_COLORS[canonical(team.name || "")] || ["#334155", "#0f172a"];
+        const isLight = colors[0] === "#f8fafc" || colors[0] === "#facc15" || colors[0] === "#eab308";
+        const txt = isLight ? "#0f172a" : "#ffffff";
+        const label = esc((team.ar || "?").slice(0, 2));
+        return `<span class="mt-crest ${szCls}" style="background:linear-gradient(135deg,${colors[0]} 55%,${colors[1]} 55%);color:${txt}">${label}</span>`;
+      }
+
+      function badgeHtml(team, szCls) {
+        const src = resolveBadge(team);
+        const fb = fallbackCrest(team, szCls);
+        if (!src) return fb;
+        return `<span class="mt-badge-wrap ${szCls}"><img src="${esc(src)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none';this.nextElementSibling.style.display='grid'" /><span style="display:none" class="${szCls}">${fb}</span></span>`;
+      }
+
+      function statusPillHtml(m) {
+        if (m.status === "live") return `<span class="mt-pill live">${esc(m.clock || "مباشر")}</span>`;
+        if (m.status === "finished") return `<span class="mt-pill finished">انتهت</span>`;
+        if (m.status === "postponed") return `<span class="mt-pill postponed">مؤجلة</span>`;
+        if (m.status === "pending") return `<span class="mt-pill pending">في انتظار التحديث</span>`;
+        return `<span class="mt-pill upcoming">لم تبدأ</span>`;
+      }
+
+      function matchCardHtml(m) {
+        const fin = m.status === "finished" && hasScore(m);
+        const isFav = state.favorite && (m.home.name === state.favorite || m.away.name === state.favorite);
+        const cls = m.status === "live" ? " is-live" : isFav ? " is-fav" : "";
+        const star = `<svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`;
+        return `<button type="button" data-open-match="${esc(m.id)}" class="mt-card${cls}">
+          <div class="mt-card-head">
+            <span class="mt-card-comp">${esc(m.compName)}${m.round ? ` · الجولة ${m.round}` : ""}</span>
+            ${statusPillHtml(m)}
+          </div>
+          <div class="mt-card-body">
+            <div class="mt-team${fin && m.homeScore < m.awayScore ? " is-dim" : ""}">
+              ${badgeHtml(m.home, "mt-sz-md")}
+              <span class="mt-team-name">${m.home.name === state.favorite ? star : ""}<span>${esc(m.home.ar)}</span></span>
+            </div>
+            <div class="mt-score-box">
+              ${hasScore(m)
+                ? `<div class="mt-score mt-num">${m.homeScore} - ${m.awayScore}</div><div class="mt-subtime">${esc(fmtTime(m.start))}</div>`
+                : `<div class="mt-kick">${esc(fmtTime(m.start))}</div><div class="mt-subtime">بتوقيت القاهرة</div>`}
+            </div>
+            <div class="mt-team${fin && m.awayScore < m.homeScore ? " is-dim" : ""}">
+              ${badgeHtml(m.away, "mt-sz-md")}
+              <span class="mt-team-name">${m.away.name === state.favorite ? star : ""}<span>${esc(m.away.ar)}</span></span>
+            </div>
+          </div>
+          ${m.penalties ? `<p class="mt-pen">${esc(m.penalties)}</p>` : ""}
+          <div class="mt-venue">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+            <span>${esc(m.venueAr || "الملعب لم يتحدد")}</span>
+          </div>
+        </button>`;
+      }
+
+      function groupedHtml(list) {
+        const groups = new Map();
+        list.forEach((m) => {
+          const k = dayKey(m.start);
+          if (!groups.has(k)) groups.set(k, []);
+          groups.get(k).push(m);
+        });
+        return `<div class="mt-groups">${[...groups.values()].map((ms) => `
+          <div>
+            <h3 class="mt-group-title">${esc(dayLabel(ms[0].start))}<span class="mt-group-line"></span><span class="mt-group-count">${ms.length} ماتش</span></h3>
+            <div class="mt-grid">${ms.map(matchCardHtml).join("")}</div>
+          </div>`).join("")}</div>`;
+      }
+
+      function updateCountdownDom(heroMatch) {
+        const el = document.getElementById("hero-countdown");
+        if (!el || !heroMatch || heroMatch.status !== "upcoming") return;
+        const s = Math.max(0, Math.floor((heroMatch.start - Date.now()) / 1000));
+        const parts = [
+          [Math.floor(s / 86400), "يوم"],
+          [Math.floor(s / 3600) % 24, "ساعة"],
+          [Math.floor(s / 60) % 60, "دقيقة"],
+          [s % 60, "ثانية"],
+        ];
+        el.innerHTML = parts.map(([v, label]) => `<div class="mt-cd-box"><div class="mt-cd-val mt-num">${String(v).padStart(2, "0")}</div><div class="mt-cd-lbl">${label}</div></div>`).join("");
+      }
+
+      function renderHero(matches, loading) {
+        const box = document.getElementById("hero-container");
+        if (!box) return;
+        const hero = getHero(matches);
+        if (!hero) { box.innerHTML = loading ? `<div class="mt-skel"></div>` : ""; return; }
+        box.innerHTML = `<section class="mt-hero" aria-label="أبرز مباراة">
+          <div class="mt-hero-inner">
+            <div class="mt-hero-meta">
+              <strong>${hero.status === "live" ? "شغال دلوقتي" : "الماتش الجاي"}</strong>
+              <span>·</span><span>${esc(hero.compName)}</span>${statusPillHtml(hero)}
+            </div>
+            <div class="mt-hero-row">
+              <div class="mt-hero-side">${badgeHtml(hero.home, "mt-sz-lg")}<span class="mt-hero-team">${esc(hero.home.ar)}</span></div>
+              <div class="mt-hero-mid">
+                ${hasScore(hero)
+                  ? `<div class="mt-hero-score mt-num">${hero.homeScore} - ${hero.awayScore}</div>`
+                  : `<div class="mt-hero-time">${esc(fmtTime(hero.start))}</div><div class="mt-hero-day">${esc(dayLabel(hero.start))}</div>`}
+              </div>
+              <div class="mt-hero-side">${badgeHtml(hero.away, "mt-sz-lg")}<span class="mt-hero-team">${esc(hero.away.ar)}</span></div>
+            </div>
+            ${hero.status === "upcoming" ? `<div id="hero-countdown" class="mt-countdown"></div>` : ""}
+            <div class="mt-hero-actions">
+              ${hero.venueAr ? `<a href="${esc(mapsUrl(hero))}" target="_blank" rel="noopener noreferrer" class="mt-hero-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>${esc(hero.venueAr)}</a>` : ""}
+              ${hero.status === "upcoming" ? `<button type="button" data-ics-match="${esc(hero.id)}" class="mt-hero-btn">فكرني بالماتش</button>` : ""}
+              <button type="button" data-open-match="${esc(hero.id)}" class="mt-hero-btn primary">التفاصيل</button>
+            </div>
+          </div>
+        </section>`;
+        updateCountdownDom(hero);
+      }
+
+      function renderModal(matches) {
+        const root = document.getElementById("modal-root");
+        if (!root) return;
+        const m = state.openId ? matches.find((x) => x.id === state.openId) : null;
+        if (!m) { root.innerHTML = ""; document.body.style.overflow = ""; return; }
+        document.body.style.overflow = "hidden";
+        const homeGoals = (m.goals ?? []).filter((g) => g.side === "home");
+        const awayGoals = (m.goals ?? []).filter((g) => g.side === "away");
+        const goalsHtml = m.goals?.length ? `<div class="mt-modal-goals"><ul>${homeGoals.map((g) => `<li>⚽ <span dir="ltr">${esc(g.player)} ${esc(g.minute)}</span>${g.note ? ` (${esc(g.note)})` : ""}</li>`).join("")}</ul><ul>${awayGoals.map((g) => `<li>⚽ <span dir="ltr">${esc(g.player)} ${esc(g.minute)}</span>${g.note ? ` (${esc(g.note)})` : ""}</li>`).join("")}</ul></div>` : "";
+        root.innerHTML = `<div id="modal-backdrop" class="mt-modal-bg">
+          <div role="dialog" aria-modal="true" class="mt-modal" onclick="event.stopPropagation()">
+            <div class="mt-modal-head">${statusPillHtml(m)}<button type="button" id="modal-close-btn" class="mt-modal-close" aria-label="إغلاق">✕</button></div>
+            <div class="mt-modal-teams">
+              <div class="mt-modal-team">${badgeHtml(m.home, "mt-sz-md")}<span>${esc(m.home.ar)}</span></div>
+              <div class="mt-modal-score mt-num">${hasScore(m) ? `${m.homeScore} - ${m.awayScore}` : "×"}</div>
+              <div class="mt-modal-team">${badgeHtml(m.away, "mt-sz-md")}<span>${esc(m.away.ar)}</span></div>
+            </div>
+            ${m.penalties ? `<p class="mt-pen">${esc(m.penalties)}</p>` : ""}
+            ${goalsHtml}
+            <div class="mt-modal-info">
+              <div class="mt-info-row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg><span>${esc(m.compName)}${m.round ? ` - الجولة ${m.round}` : ""}</span></div>
+              <div class="mt-info-row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span>${esc(fmtDay(m.start))} - ${esc(fmtTime(m.start))} (القاهرة)</span></div>
+              <div class="mt-info-row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg><span>${esc(m.venueAr || "الملعب لم يتحدد")}${m.city ? ` - ${esc(m.city)}` : ""}</span>${m.venue ? `<a href="${esc(mapsUrl(m))}" target="_blank" rel="noopener noreferrer">الخريطة</a>` : ""}</div>
+            </div>
+            ${m.status === "pending" ? `<p class="mt-disclaimer" style="text-align:center">ميعاد الماتش عدّى والمصدر لسه ما نزّلش النتيجة النهائية.</p>` : ""}
+            <div class="mt-modal-actions">
+              ${m.status === "upcoming" ? `<button type="button" data-ics-match="${esc(m.id)}" class="mt-btn-primary">ضيف للتقويم</button>` : ""}
+              <button type="button" data-share-match="${esc(m.id)}" class="mt-btn-soft">شارك</button>
+            </div>
+            <p class="mt-disclaimer" style="text-align:center">مصدر البيانات: ${esc(m.source)}</p>
+          </div>
+        </div>`;
+        document.getElementById("modal-backdrop")?.addEventListener("click", () => { state.openId = null; renderModal(getAllMatches()); });
+        document.getElementById("modal-close-btn")?.addEventListener("click", () => { state.openId = null; renderModal(getAllMatches()); });
+      }
+
+      function renderLeagueView() {
+        const past = state.current ? state.current.past : 0;
+        const loaded = Array.from({ length: past }, (_, i) => i + 1).filter((r) => state.rounds[r]).length;
+        const round = state.pickedRound ?? (state.current?.past || 1);
+        const table = buildTable(Object.values(state.rounds).flat());
+        const list = state.rounds[round];
+        const options = Array.from({ length: TOTAL_ROUNDS }, (_, i) => i + 1)
+          .map((r) => `<option value="${r}" ${r === round ? "selected" : ""}>الجولة ${r}${r === state.current?.past ? " (الحالية)" : ""}</option>`).join("");
+        return `<div class="mt-league-sec">
+          <div>
+            <div class="mt-table-head">
+              <h2>ترتيب الدوري</h2>
+              ${past > 0 && loaded < past ? `<span class="mt-table-note">بنحمّل الجولات ${loaded}/${past}… الترتيب لسه ناقص</span>` : ""}
+            </div>
+            <div class="mt-table-wrap">
+              <table class="mt-table">
+                <thead><tr>
+                  <th>#</th><th class="right">الفريق</th><th>لعب</th>
+                  <th class="mt-hide-sm">فوز</th><th class="mt-hide-sm">تعادل</th><th class="mt-hide-sm">خسارة</th>
+                  <th class="mt-hide-sm">له</th><th class="mt-hide-sm">عليه</th>
+                  <th>فرق</th><th>نقاط</th><th class="mt-hide-md">آخر 5</th>
+                </tr></thead>
+                <tbody class="mt-num">
+                  ${table.map((r, i) => {
+                    const gd = r.gf - r.ga;
+                    return `<tr class="${r.team.name === state.favorite ? "is-fav" : ""}">
+                      <td>${i + 1}</td>
+                      <td class="right"><span class="mt-table-team">${badgeHtml(r.team, "mt-sz-sm")}<span>${esc(r.team.ar)}</span></span></td>
+                      <td>${r.p}</td>
+                      <td class="mt-hide-sm">${r.w}</td><td class="mt-hide-sm">${r.d}</td><td class="mt-hide-sm">${r.l}</td>
+                      <td class="mt-hide-sm">${r.gf}</td><td class="mt-hide-sm">${r.ga}</td>
+                      <td dir="ltr">${gd > 0 ? "+" : ""}${gd}</td>
+                      <td class="mt-pts">${r.pts}</td>
+                      <td class="mt-hide-md"><span class="mt-form">${r.form.slice(-5).map((f) => `<span class="mt-dot ${f}"></span>`).join("")}</span></td>
+                    </tr>`;
+                  }).join("")}
+                </tbody>
+              </table>
+              ${!table.length ? `<p style="padding:20px;text-align:center;margin:0">جاري تحميل الترتيب…</p>` : ""}
+            </div>
+            <p class="mt-disclaimer">الترتيب محسوب تلقائيًا من نتائج الماتشات المتاحة، ومش بيشمل خصم النقاط أو قواعد المواجهات المباشرة.</p>
+          </div>
+          <div>
+            <div class="mt-round-bar">
+              <button type="button" id="round-prev-btn" class="mt-round-btn" ${round <= 1 ? "disabled" : ""} aria-label="الجولة السابقة">‹</button>
+              <select id="round-select" class="mt-round-select" aria-label="اختر الجولة">${options}</select>
+              <button type="button" id="round-next-btn" class="mt-round-btn" ${round >= TOTAL_ROUNDS ? "disabled" : ""} aria-label="الجولة التالية">›</button>
+            </div>
+            ${!list ? `<div class="mt-empty">جاري تحميل الجولة…</div>` : list.length ? `<div class="mt-grid">${list.map(matchCardHtml).join("")}</div>` : `<div class="mt-empty">مواعيد الجولة دي لسه ما نزلتش.</div>`}
+          </div>
+        </div>`;
+      }
+
+      function render() {
+        const matches = getAllMatches();
+        const loading = state.espnLoading || (!Object.keys(state.rounds).length && !state.leagueError);
+        const leagueSlow = !Object.keys(state.rounds).length && !state.leagueError && Date.now() - state.mountedAt > 8_000;
+        const liveCount = matches.filter((m) => m.status === "live").length;
+
+        const sub = document.getElementById("season-subtitle");
+        if (sub) sub.textContent = `موسم ${state.season.label} · بتوقيت القاهرة`;
+        document.getElementById("fav-pill")?.classList.toggle("is-set", !!state.favorite);
+
+        const banners = document.getElementById("banners");
+        if (banners) {
+          let html = "";
+          if (state.leagueError || state.espnError) {
+            const what = state.leagueError && state.espnError ? "البيانات" : state.leagueError ? "الدوري المصري" : "ماتشات أفريقيا والمنتخب";
+            html += `<div class="mt-banner is-warn"><span>تعذر تحديث ${what}. ممكن يكون ضغط على المصدر أو مشكلة في النت، وهنحاول تاني تلقائيًا.</span><button type="button" id="retry-banner-btn">حاول تاني</button></div>`;
+          }
+          if (leagueSlow) html += `<div class="mt-banner is-info"><span>ماتشات الدوري المصري بتتأخر شوية بسبب ضغط على المصدر، هتظهر تلقائيًا خلال لحظات.</span></div>`;
+          banners.innerHTML = html;
+          document.getElementById("retry-banner-btn")?.addEventListener("click", refreshAll);
+        }
+
+        renderHero(matches, loading);
+
+        const tabsBar = document.getElementById("tabs-bar");
+        if (tabsBar) {
+          tabsBar.innerHTML = TABS.map(([k, label]) => {
+            const badge = k === "today" && liveCount > 0 ? `<span class="mt-live-tag">${liveCount} لايف</span>` : "";
+            return `<button type="button" data-tab="${k}" class="mt-tab${state.tab === k ? " is-active" : ""}">${label}${badge}</button>`;
+          }).join("");
+        }
+
+        const filtersBox = document.getElementById("filters-container");
+        if (filtersBox) filtersBox.style.display = state.tab === "league" ? "none" : "grid";
+
+        const compsBar = document.getElementById("comps-bar");
+        if (compsBar) {
+          compsBar.innerHTML = COMPS.map(([k, label]) => `<button type="button" data-comp="${k}" class="mt-chip${state.comp === k ? " is-active" : ""}">${label}</button>`).join("")
+            + (state.favorite ? `<button type="button" id="only-fav-btn" class="mt-chip${state.onlyFav ? " is-active" : ""}">★ فريقي بس</button>` : "");
+          document.getElementById("only-fav-btn")?.addEventListener("click", () => { state.onlyFav = !state.onlyFav; render(); });
+        }
+
+        const q = normAr(state.query.trim());
+        const filtered = matches.filter((m) => {
+          if (state.comp !== "all" && m.comp !== state.comp) return false;
+          if (state.onlyFav && m.home.name !== state.favorite && m.away.name !== state.favorite) return false;
+          if (q) {
+            const hay = normAr([m.home.ar, m.away.ar, m.home.name, m.away.name, m.venueAr, m.venue].join(" "));
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+        const main = document.getElementById("main-content");
+        if (main) {
+          const emptyBox = (text) => `<div class="mt-empty"><div class="mt-empty-ico">⚽</div>${loading ? "جاري تحميل الماتشات…" : esc(text)}</div>`;
+          const todayK = dayKey(Date.now());
+          const todayList = filtered.filter((m) => dayKey(m.start) === todayK || m.status === "live");
+          const upcomingList = filtered.filter((m) => m.status === "upcoming" || (m.status === "postponed" && m.start > Date.now()));
+          const resultsList = filtered.filter((m) => m.status === "finished" || m.status === "pending" || (m.status === "postponed" && m.start <= Date.now())).reverse();
+
+          if (state.tab === "today") {
+            main.innerHTML = todayList.length
+              ? groupedHtml(todayList)
+              : `<div class="mt-groups">${emptyBox("مفيش ماتشات النهارده حسب الفلتر ده.")}${upcomingList.length ? groupedHtml(upcomingList.slice(0, 4)) : ""}</div>`;
+          } else if (state.tab === "upcoming" || state.tab === "results") {
+            const list = state.tab === "upcoming" ? upcomingList : resultsList;
+            if (!list.length) main.innerHTML = emptyBox(state.tab === "upcoming" ? "مفيش مواعيد جاية متاحة دلوقتي." : "مفيش نتائج مطابقة.");
+            else {
+              main.innerHTML = groupedHtml(list.slice(0, state.limit))
+                + (list.length > state.limit ? `<button type="button" id="load-more-btn" class="mt-more-btn">عرض المزيد (${list.length - state.limit})</button>` : "");
+              document.getElementById("load-more-btn")?.addEventListener("click", () => { state.limit += 20; render(); });
+            }
+          } else {
+            main.innerHTML = renderLeagueView();
+            document.getElementById("round-select")?.addEventListener("change", (e) => { state.pickedRound = Number(e.target.value); loadRound(state.pickedRound, 8); render(); });
+            document.getElementById("round-prev-btn")?.addEventListener("click", () => { const cur = state.pickedRound ?? (state.current?.past || 1); if (cur > 1) { state.pickedRound = cur - 1; loadRound(state.pickedRound, 8); render(); } });
+            document.getElementById("round-next-btn")?.addEventListener("click", () => { const cur = state.pickedRound ?? (state.current?.past || 1); if (cur < TOTAL_ROUNDS) { state.pickedRound = cur + 1; loadRound(state.pickedRound, 8); render(); } });
+          }
+        }
+
+        const upd = document.getElementById("updated-at-text");
+        if (upd) upd.textContent = state.updatedAt ? `آخر تحديث: ${fmtTime(state.updatedAt)} · بيتحدث تلقائيًا` : "";
+        renderModal(matches);
+      }
+
+      function init() {
+        const favSelect = document.getElementById("fav-select");
+        if (favSelect) {
+          FAVORITES.forEach((f) => {
+            const opt = document.createElement("option");
+            opt.value = f;
+            opt.textContent = f === "Egypt" ? "منتخب مصر" : teamAr(f);
+            if (f === state.favorite) opt.selected = true;
+            favSelect.appendChild(opt);
+          });
+          favSelect.addEventListener("change", (e) => {
+            state.favorite = e.target.value;
+            if (!state.favorite) state.onlyFav = false;
+            try { localStorage.setItem("matchat:fav", state.favorite); } catch (_) {}
+            render();
+          });
+        }
+
+        document.getElementById("refresh-btn")?.addEventListener("click", refreshAll);
+        document.getElementById("search-input")?.addEventListener("input", (e) => { state.query = e.target.value; render(); });
+
+        document.body.addEventListener("click", async (e) => {
+          const tabBtn = e.target.closest("[data-tab]");
+          if (tabBtn) {
+            state.tab = tabBtn.getAttribute("data-tab"); state.limit = 20;
+            if (state.tab === "league" && state.current) loadRound(state.pickedRound ?? state.current.past, 8);
+            render(); return;
+          }
+          const compBtn = e.target.closest("[data-comp]");
+          if (compBtn) { state.comp = compBtn.getAttribute("data-comp"); render(); return; }
+          const openBtn = e.target.closest("[data-open-match]");
+          if (openBtn) { state.openId = openBtn.getAttribute("data-open-match"); renderModal(getAllMatches()); return; }
+          const icsBtn = e.target.closest("[data-ics-match]");
+          if (icsBtn) { const m = getAllMatches().find((x) => x.id === icsBtn.getAttribute("data-ics-match")); if (m) downloadIcs(m); return; }
+          const shareBtn = e.target.closest("[data-share-match]");
+          if (shareBtn) {
+            const m = getAllMatches().find((x) => x.id === shareBtn.getAttribute("data-share-match"));
+            if (!m) return;
+            const text = shareText(m);
+            try { if (navigator.share) { await navigator.share({ text }); return; } } catch (_) {}
+            const ok = await copyFallback(text);
+            showToast(ok ? "تم نسخ تفاصيل الماتش" : "تعذّر النسخ");
+          }
+        });
+
+        window.addEventListener("keydown", (e) => {
+          if (e.key === "Escape" && state.openId) { state.openId = null; renderModal(getAllMatches()); }
+        });
+
+        render();
+        loadTeamBadges();
+        loadLeague();
+        loadEspn();
+
+        setInterval(() => { const hero = getHero(getAllMatches()); if (hero) updateCountdownDom(hero); }, 1000);
+        setInterval(() => {
+          if (document.hidden) return;
+          state.wanted.forEach((priority, r) => loadRound(r, priority));
+          loadEspn();
+          fetchCurrentRounds(state.season.label).then((c) => { state.current = c; loadRound(c.past, 9); loadRound(c.next, 9); }).catch(() => loadLeague());
+        }, 45_000);
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
