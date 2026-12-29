@@ -211,7 +211,6 @@
     if ((mer === 'PM' || mer === 'م') && hh < 12) hh += 12;
     else if ((mer === 'AM' || mer === 'ص') && hh === 12) hh = 0;
     else if (!mer && ['asr', 'maghrib', 'isha'].includes(key) && hh < 12) hh += 12;
-    else if (!mer && key === 'dhuhr' && hh < 10) hh += 12;
     const h12 = hh % 12 || 12, ampm = hh >= 12 ? 'م' : 'ص';
     return { minutes: hh * 60 + mm, label: `${h12}:${String(mm).padStart(2, '0')} ${ampm}` };
   }
@@ -258,7 +257,7 @@
   }
 
   async function fetchAladhanPrayer(cityObj) {
-    const url = `https://api.aladhan.com/v1/timingsByCity?city=${encodeURIComponent(cityObj.en)}&country=Egypt&method=5`;
+    const url = `https://api.aladhan.com/v1/timingsByCity?city=${encodeURIComponent(cityObj.en)}&country=Egypt&method=5&timezonestring=Africa%2FCairo`;
     const res = await fetch(url, { headers: { Accept: 'application/json' }, cache: 'no-store', signal: AbortSignal.timeout(7000) });
     if (!res.ok) return null;
     const json = await res.json();
@@ -279,17 +278,28 @@
   }
 
   const PRAYER_CACHE_TTL = 24 * 60 * 60 * 1000;
+  function isPrayerTimingsSane(timings, cityObj) {
+    if (!timings) return false;
+    const cairoNow = new Date(new Date().toLocaleString('en-US', { timeZone: 'Africa/Cairo' }));
+    const ref = calcEgyptPrayerTimes(cairoNow, cityObj.lat, cityObj.lng);
+    const refDhuhr = ref.find(x => x.key === 'dhuhr')?.minutes;
+    const refFajr = ref.find(x => x.key === 'fajr')?.minutes;
+    const gotDhuhr = parsePrayerTimeStr(timings.dhuhr, 'dhuhr')?.minutes;
+    const gotFajr = parsePrayerTimeStr(timings.fajr, 'fajr')?.minutes;
+    if (!Number.isFinite(gotDhuhr) || !Number.isFinite(gotFajr)) return false;
+    return Math.abs(gotDhuhr - refDhuhr) <= 75 && Math.abs(gotFajr - refFajr) <= 75;
+  }
   async function updatePrayer(force = false) {
     if (state.smartData.prayerLoading) return;
     state.smartData.prayerLoading = true;
     const cityObj = await resolveWeatherCity() || FEED_CITIES[0];
     state.smartData.prayerCity = cityObj;
     const dateKey = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo' }).format(new Date());
-    const cKey = `bardy:prayer:card:${cityObj.en}:${dateKey}`;
+    const cKey = `bardy:prayer:v2:${cityObj.en}:${dateKey}`;
     let cached = null;
     try {
       const saved = JSON.parse(localStorage.getItem(cKey) || 'null');
-      if (saved?.success && saved?.timings) {
+      if (saved?.success && saved?.timings && isPrayerTimingsSane(saved.timings, cityObj)) {
         cached = saved;
         state.smartData.prayer = saved;
         state.smartData.prayerFailed = false;
@@ -303,20 +313,22 @@
     } catch {}
     let loaded = null;
     try {
-      const res = await fetch(`${WORKER}/app/prayer?city=${encodeURIComponent(cityObj.ar)}&lat=${cityObj.lat}&lng=${cityObj.lng}`, {
-        headers: { Accept: 'application/json' },
-        cache: 'no-store',
-        signal: AbortSignal.timeout(6000)
-      });
-      if (res.ok) {
-        const json = await res.json();
-        if (json?.success && json?.timings) loaded = { ...json, savedAt: Date.now() };
-      }
+      const al = await fetchAladhanPrayer(cityObj);
+      if (al && isPrayerTimingsSane(al.timings, cityObj)) loaded = { ...al, savedAt: Date.now() };
     } catch {}
     if (!loaded) {
       try {
-        const al = await fetchAladhanPrayer(cityObj);
-        if (al) loaded = { ...al, savedAt: Date.now() };
+        const res = await fetch(`${WORKER}/app/prayer?city=${encodeURIComponent(cityObj.ar)}&lat=${cityObj.lat}&lng=${cityObj.lng}`, {
+          headers: { Accept: 'application/json' },
+          cache: 'no-store',
+          signal: AbortSignal.timeout(6000)
+        });
+        if (res.ok) {
+          const json = await res.json();
+          if (json?.success && json?.timings && isPrayerTimingsSane(json.timings, cityObj)) {
+            loaded = { ...json, savedAt: Date.now() };
+          }
+        }
       } catch {}
     }
     if (loaded) {
@@ -486,35 +498,73 @@
     }
   }
   async function mtFetchEspn(force) {
-    const c = mtReadCache('espn_near');
+    const c = mtReadCache('espn_near_v2');
     if (c && !force && Date.now() - c.t < MT_CACHE_TTL && Array.isArray(c.v)) return c.v;
-    const y = new Date().getFullYear();
+    const now = new Date();
+    const y = now.getFullYear();
+    const years = now.getMonth() >= 9 ? [y, y + 1] : [y];
     let anyOk = false;
-    const res = await Promise.allSettled(MT_ESPN_LEAGUES.map(async l => {
-      for (const host of MT_ESPN_HOSTS) {
-        try {
-          const r = await fetch(`${host}/apis/site/v2/sports/soccer/${l.slug}/scoreboard?dates=${y}&limit=200`, { signal: AbortSignal.timeout(7000) });
-          if (!r.ok) continue;
-          anyOk = true;
-          const d = await r.json();
-          return (d.events ?? []).map(mtParseEspn).filter(Boolean);
-        } catch {}
+    const tasks = [];
+    for (const l of MT_ESPN_LEAGUES) {
+      for (const yr of years) {
+        tasks.push((async () => {
+          for (const host of MT_ESPN_HOSTS) {
+            try {
+              const r = await fetch(`${host}/apis/site/v2/sports/soccer/${l.slug}/scoreboard?dates=${yr}&limit=200`, { signal: AbortSignal.timeout(7000) });
+              if (!r.ok) continue;
+              anyOk = true;
+              const d = await r.json();
+              return (d.events ?? []).map(mtParseEspn).filter(Boolean);
+            } catch {}
+          }
+          return null;
+        })());
       }
-      return null;
-    }));
+    }
+    const res = await Promise.allSettled(tasks);
     const list = [];
     res.forEach(r => { if (r.status === 'fulfilled' && Array.isArray(r.value)) list.push(...r.value); });
     if (anyOk) {
-      mtWriteCache('espn_near', list);
+      mtWriteCache('espn_near_v2', list);
       return list;
     }
     if (c && Array.isArray(c.v)) return c.v;
     throw new Error('ESPN failed');
   }
+  function mtMatchKey(m) {
+    const day = Number.isFinite(m.start)
+      ? new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo' }).format(new Date(m.start))
+      : '';
+    const h = String(m.home?.name || m.home?.ar || '').trim().toLowerCase();
+    const a = String(m.away?.name || m.away?.ar || '').trim().toLowerCase();
+    return `${h}|${a}|${day}`;
+  }
   function mtPickTopFour(matches) {
-    const unique = new Map();
-    matches.forEach(m => unique.set(m.id, m));
-    const all = [...unique.values()];
+    const rankStatus = s => (s === 'live' ? 3 : s === 'finished' ? 2 : s === 'upcoming' ? 1 : 0);
+    const byKey = new Map();
+    for (const m of matches) {
+      if (!m) continue;
+      const k = mtMatchKey(m);
+      const prev = byKey.get(k);
+      if (!prev) { byKey.set(k, m); continue; }
+      const rNew = rankStatus(m.status), rPrev = rankStatus(prev.status);
+      const hasScoreNew = m.homeScore !== null && m.awayScore !== null;
+      const hasScorePrev = prev.homeScore !== null && prev.awayScore !== null;
+      if (rNew > rPrev || (rNew === rPrev && hasScoreNew && !hasScorePrev)) {
+        byKey.set(k, {
+          ...m,
+          home: { ...m.home, badge: m.home?.badge || prev.home?.badge },
+          away: { ...m.away, badge: m.away?.badge || prev.away?.badge }
+        });
+      } else {
+        byKey.set(k, {
+          ...prev,
+          home: { ...prev.home, badge: prev.home?.badge || m.home?.badge },
+          away: { ...prev.away, badge: prev.away?.badge || m.away?.badge }
+        });
+      }
+    }
+    const all = [...byKey.values()];
     const now = Date.now();
     const live = all.filter(m => m.status === 'live').sort((a, b) => a.start - b.start);
     const upcoming = all.filter(m => m.status === 'upcoming' && m.start >= now - 600000).sort((a, b) => a.start - b.start);
@@ -523,7 +573,7 @@
     const push = list => {
       for (const m of list) {
         if (picked.length >= 4) break;
-        if (!picked.some(x => x.id === m.id)) picked.push(m);
+        if (!picked.some(x => x.id === m.id || mtMatchKey(x) === mtMatchKey(m))) picked.push(m);
       }
     };
     if (finished.length) push(finished.slice(0, 1));
