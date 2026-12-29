@@ -60,7 +60,7 @@ export async function onRequest({ request }) {
   <link rel="stylesheet" href="/assets/bardy-article.css?v=article-news-v1">
   <link rel="stylesheet" href="/assets/bardy-shell.css?v=fix-news-2">
   <link rel="stylesheet" href="/assets/bardy-ui.css?v=ui-4">
-  <title>${esc(title)} — بردي</title>
+  <title>بردي — ${esc(title)}</title>
   <meta name="description" content="${esc(description)}">
   <link rel="canonical" href="${esc(canonical)}">
   <meta property="og:type" content="article">
@@ -84,7 +84,7 @@ export async function onRequest({ request }) {
 <body>
   <header class="article-header"><a class="article-brand" href="/" aria-label="العودة إلى الرئيسية"><img src="/assets/bardy-logo.webp" alt="بردي"></a><a class="article-back" href="/news">كل الأخبار</a></header>
   <main class="article-page" id="articleApp"><div class="article-loading">جارٍ تجهيز الخبر…</div></main>
-  <footer><span>بردي — محرك البحث المصري</span><span><a href="/">العودة إلى البحث</a> · <a href="/privacy">الخصوصية</a> · <a href="/terms">الشروط</a> · <a href="/contact">التواصل</a></span></footer>
+  <footer><span>بردي — محرك البحث المصري · تطوير <a href="https://karamvecta.pages.dev" target="_blank" rel="noopener noreferrer">Karam Vecta</a></span><span><a href="/">العودة إلى البحث</a> · <a href="/privacy">الخصوصية</a> · <a href="/terms">الشروط</a> · <a href="/contact">التواصل</a></span></footer>
   <script src="/assets/bardy-article.js?v=article-v4"></script>
   <script src="/assets/bardy-shell.js?v=fix-3"></script>
 </body>

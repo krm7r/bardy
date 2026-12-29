@@ -104,8 +104,8 @@ function writeLocal(key, value) {
 }
 /* الجميع دائمًا هو الافتراضي في البحث (لا نتذكر آخر تبويب). */
 function getLastTab() { return DEFAULT_SEARCH_TYPE; }
-function rememberTab(type) {
-  try { localStorage.setItem(SEARCH_TAB_KEY, type); } catch {}
+function rememberTab() {
+  try { localStorage.removeItem(SEARCH_TAB_KEY); } catch {}
 }
 function rememberSearch(query, type) {
   const clean = String(query || '').trim();
@@ -210,7 +210,7 @@ function selectSuggestion(input, box, button) {
   input.value = button.dataset.suggest;
   rememberSearch(input.value, type);
   box.hidden = true;
-  location.href = `${tabPagePath(type)}?q=${encodeURIComponent(input.value)}`;
+  location.href = `${tabPagePath(type === 'web' ? DEFAULT_SEARCH_TYPE : type)}?q=${encodeURIComponent(input.value)}`;
 }
 
 function bindVoiceSearch(form, input) {
@@ -329,7 +329,7 @@ function bindSearch() {
       const type = wrap.dataset.searchType || DEFAULT_SEARCH_TYPE;
       if (q) {
         rememberSearch(q, type);
-        location.href = `${tabPagePath(type)}?q=${encodeURIComponent(q)}`;
+        location.href = `${tabPagePath(type === 'web' ? DEFAULT_SEARCH_TYPE : type)}?q=${encodeURIComponent(q)}`;
       }
     });
   });
