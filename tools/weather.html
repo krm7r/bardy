@@ -57,10 +57,6 @@
     .wx-day-range{font-size:14px;font-weight:800;color:#0b3d2e;direction:ltr;white-space:nowrap}
     .wx-day-range span{color:#778078;font-weight:600;margin-inline-start:6px}
 
-    .wx-quick-cities{display:flex;flex-wrap:wrap;gap:8px}
-    .wx-chip{padding:6px 12px;border-radius:999px;border:1px solid #d7c796;background:#fff;color:#5d4616;font:700 12.5px Tahoma,Arial,sans-serif;cursor:pointer}
-    .wx-chip:hover,.wx-chip.active{background:#087f5b;border-color:#087f5b;color:#fff}
-
     .wx-state{padding:24px;text-align:center;color:#68736e;font-size:14px}
     .wx-err{padding:14px 16px;border-radius:12px;background:#fff3e6;border:1px solid #efc99a;color:#7a4b14;font-size:13.5px;margin-bottom:14px}
 
@@ -122,54 +118,39 @@
       <h2 id="wxDaysTitle">توقعات الأيام القادمة <span class="wx-badge">مختصرة</span></h2>
       <div id="wxDays" class="wx-days"><div class="wx-state">جاري التحميل...</div></div>
     </section>
-
-    <section class="wx-card" aria-labelledby="wxCitiesTitle">
-      <h2 id="wxCitiesTitle">اختيار سريع للمحافظات</h2>
-      <div id="wxQuickCities" class="wx-quick-cities"></div>
-    </section>
   </main>
 
-  <footer class="site-footer rich-footer" aria-label="تذييل الموقع">
-    <div class="rf-grid">
-      <div class="rf-brand-col">
-        <a class="rf-brand-logo" href="/"><img src="/assets/bardy-logo.webp" alt="بردي" /><span>بردي</span></a>
-        <p>محرك بحث مصري يجمع البحث الشامل وإجابات AI والأخبار والصور والفيديوهات والألعاب والأدوات اليومية في مكان واحد.</p>
-      </div>
-      <div class="rf-col">
-        <h3>الأدوات والخدمات</h3>
-        <ul class="rf-list">
-          <li><a href="/tools/weather">حالة الطقس</a></li>
-          <li><a href="/tools/currencies">أسعار العملات والذهب</a></li>
-          <li><a href="/tools/matches">ماتشات مصر</a></li>
-          <li><a href="/tools/calc">الحاسبة</a></li>
-          <li><a href="/radio">إذاعة القرآن الكريم</a></li>
-        </ul>
-      </div>
-      <div class="rf-col">
-        <h3>عن بردي</h3>
-        <ul class="rf-list">
-          <li><a href="/about">عن بردي</a></li>
-          <li><a href="/help">المساعدة</a></li>
-          <li><a href="/contact">تواصل معنا</a></li>
-          <li><a href="/privacy">الخصوصية</a></li>
-          <li><a href="/terms">الشروط</a></li>
-        </ul>
-      </div>
-    </div>
-    <div class="rf-bottom">
-      <span>بردي — محرك البحث المصري · تطوير <a href="https://karamvecta.pages.dev" target="_blank" rel="noopener noreferrer">Karam Vecta</a></span>
-      <span><a href="/">الرئيسية</a> · <a href="/sitemap">خريطة الموقع</a></span>
-    </div>
+  <footer>
+    <span>بردي — أدوات يومية بلمسة مصرية</span>
+    <span><a href="/">الرئيسية</a> · <a href="/tools/currencies">العملات</a> · <a href="/tools/matches">الماتشات</a> · <a href="/tools/calc">الحاسبة</a> · <a href="/games">الألعاب</a> · <a href="/about">عن بردي</a></span>
   </footer>
 
   <script>
     (() => {
       const STORAGE_KEY = 'bardy_ev_city_v1';
-      const CITIES = [
-        'القاهرة', 'الإسكندرية', 'الجيزة', 'بورسعيد', 'السويس', 'الإسماعيلية',
-        'المنصورة', 'طنطا', 'الزقازيق', 'دمياط', 'الفيوم', 'المنيا',
-        'أسيوط', 'سوهاج', 'قنا', 'الأقصر', 'أسوان', 'الغردقة', 'شرم الشيخ', 'مطروح'
+      const CITY_COORDS = [
+        { name: 'القاهرة', lat: 30.0444, lng: 31.2357 },
+        { name: 'الإسكندرية', lat: 31.2001, lng: 29.9187 },
+        { name: 'الجيزة', lat: 30.0131, lng: 31.2089 },
+        { name: 'بورسعيد', lat: 31.2653, lng: 32.3019 },
+        { name: 'السويس', lat: 29.9668, lng: 32.5498 },
+        { name: 'الإسماعيلية', lat: 30.5965, lng: 32.2715 },
+        { name: 'المنصورة', lat: 31.0409, lng: 31.3785 },
+        { name: 'طنطا', lat: 30.7865, lng: 31.0004 },
+        { name: 'الزقازيق', lat: 30.5877, lng: 31.5020 },
+        { name: 'دمياط', lat: 31.4165, lng: 31.8133 },
+        { name: 'الفيوم', lat: 29.3084, lng: 30.8428 },
+        { name: 'المنيا', lat: 28.0871, lng: 30.7618 },
+        { name: 'أسيوط', lat: 27.1783, lng: 31.1859 },
+        { name: 'سوهاج', lat: 26.5569, lng: 31.6948 },
+        { name: 'قنا', lat: 26.1551, lng: 32.7160 },
+        { name: 'الأقصر', lat: 25.6872, lng: 32.6396 },
+        { name: 'أسوان', lat: 24.0889, lng: 32.8998 },
+        { name: 'الغردقة', lat: 27.2579, lng: 33.8116 },
+        { name: 'شرم الشيخ', lat: 27.9158, lng: 34.3299 },
+        { name: 'مطروح', lat: 31.3543, lng: 27.2373 }
       ];
+      const CITIES = CITY_COORDS.map(c => c.name);
 
       const $ = id => document.getElementById(id);
       const esc = v => String(v ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
@@ -195,6 +176,26 @@
           if (fromUrl && CITIES.includes(fromUrl)) return fromUrl;
           const saved = localStorage.getItem(STORAGE_KEY);
           if (saved && CITIES.includes(saved)) return saved;
+        } catch {}
+        return null;
+      }
+
+      async function detectCity() {
+        try {
+          const res = await fetch('https://get.geojs.io/v1/ip/geo.json', { cache: 'no-store', signal: AbortSignal.timeout(4000) });
+          if (res.ok) {
+            const geo = await res.json();
+            const lat = Number(geo.latitude), lng = Number(geo.longitude);
+            const inEg = String(geo.country_code || '').toUpperCase() === 'EG' || (lat >= 22 && lat <= 32 && lng >= 24 && lng <= 37);
+            if (inEg && Number.isFinite(lat) && Number.isFinite(lng)) {
+              let best = CITY_COORDS[0], minD = Infinity;
+              for (const c of CITY_COORDS) {
+                const d = (c.lat - lat) ** 2 + (c.lng - lng) ** 2;
+                if (d < minD) { minD = d; best = c; }
+              }
+              return best.name;
+            }
+          }
         } catch {}
         return 'القاهرة';
       }
@@ -230,9 +231,6 @@
       function renderCityControls(activeCity) {
         const sel = $('wxCitySelect');
         sel.innerHTML = CITIES.map(c => `<option value="${esc(c)}"${c === activeCity ? ' selected' : ''}>${esc(c)}</option>`).join('');
-        $('wxQuickCities').innerHTML = CITIES.map(c =>
-          `<button type="button" class="wx-chip${c === activeCity ? ' active' : ''}" data-city="${esc(c)}">${esc(c)}</button>`
-        ).join('');
       }
 
       function renderForecast(city, payload) {
@@ -358,15 +356,16 @@
         }
       }
 
-      const initialCity = getSavedCity();
       $('wxCitySelect').addEventListener('change', e => loadWeather(e.target.value));
       $('wxRefresh').addEventListener('click', () => loadWeather($('wxCitySelect').value));
-      $('wxQuickCities').addEventListener('click', e => {
-        const btn = e.target.closest('[data-city]');
-        if (btn) loadWeather(btn.dataset.city);
-      });
 
-      loadWeather(initialCity);
+      const savedCity = getSavedCity();
+      if (savedCity) {
+        loadWeather(savedCity);
+      } else {
+        renderCityControls('القاهرة');
+        detectCity().then(city => loadWeather(city));
+      }
     })();
   </script>
   <script src="/assets/bardy-shell.js?v=fix-3"></script>

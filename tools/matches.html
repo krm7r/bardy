@@ -257,7 +257,6 @@
       <div class="mt-brand">
         <span class="mt-brand-ico" aria-hidden="true">⚽</span>
         <div>
-          <span class="mt-kicker">أداة يومية · بتوقيت القاهرة</span>
           <h1>ماتشات مصر</h1>
           <p id="season-subtitle">الدوري المصري، أفريقيا، ومنتخب مصر</p>
         </div>
@@ -302,8 +301,7 @@
     <section id="main-content" aria-live="polite"></section>
 
     <div class="mt-foot">
-      <p id="updated-at-text"></p>
-      <p>البيانات من TheSportsDB (الدوري المصري) و ESPN (أفريقيا والمنتخب). النتائج المباشرة قد تتأخر قليلًا عن الملعب.</p>
+      <p>المصادر: TheSportsDB · ESPN</p>
     </div>
     </div>
   </main>
@@ -1242,8 +1240,6 @@
           }
         }
 
-        const upd = document.getElementById("updated-at-text");
-        if (upd) upd.textContent = state.updatedAt ? `آخر تحديث: ${fmtTime(state.updatedAt)} · بيتحدث تلقائيًا` : "";
         renderModal(matches);
       }
 

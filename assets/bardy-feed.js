@@ -853,6 +853,7 @@
 
     if (cached && !append) applyPageData(cached.data, page, false);
     if (!force && cached && age < CACHE_TTL) {
+      if (append) applyPageData(cached.data, page, true);
       state.loading = false;
       if (notice) { notice.hidden = true; notice.innerHTML = ''; }
       if (refresh) { refresh.disabled = false; refresh.classList.remove('is-spinning'); }
