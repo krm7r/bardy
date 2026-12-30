@@ -3,7 +3,7 @@
    • /sw.js?mode=app  — the INSTALLED app. Saves every page, asset and game so the whole app works offline.
    • /sw.js           — a normal browser visit. Stores nothing (it keeps the site installable, serves games the
                         visitor chose to save, and removes offline copies left behind by older versions). */
-const VERSION = 'bardy-shell-v91-verified';
+const VERSION = 'bardy-shell-v95';
 const OFFLINE_GAMES_CACHE = 'bardy-games-offline-v1';
 const APP_MODE = new URL(self.location.href).searchParams.get('mode') === 'app';
 
@@ -19,7 +19,7 @@ const SHELL = [
   '/games/index.html', '/games/games.js', '/games/games.css',
   '/games/thumbs/bazbooz.webp', '/games/thumbs/guard.webp', '/games/thumbs/hairline.webp',
   '/games/thumbs/hill-climb.webp', '/games/thumbs/hole-swallow.webp',
-  '/games/thumbs/metro-rush.webp', '/games/thumbs/mini-world.webp', '/games/thumbs/neon-run.webp',
+  '/games/thumbs/metro-rush.webp', '/games/thumbs/neon-run.webp',
   '/games/thumbs/stickman-fort.webp', '/games/thumbs/watermelon.webp',
   '/manifest.webmanifest', '/suggestions.json',
   '/assets/apple-touch-icon.png', '/assets/bardy-apps.css', '/assets/bardy-apps.js',
@@ -39,7 +39,7 @@ const SHELL = [
 const GAME_PAGES = [
   '/games/play/bazbooz.html', '/games/play/guard.html', '/games/play/hairline.html',
   '/games/play/hill-climb.html', '/games/play/hole-swallow.html', '/games/play/metro-rush.html',
-  '/games/play/mini-world.html', '/games/play/neon-run.html', '/games/play/stickman-fort.html',
+  '/games/play/neon-run.html', '/games/play/stickman-fort.html',
   '/games/play/watermelon.html',
 ];
 const SHELL_PATHS = new Set(SHELL);
@@ -151,20 +151,22 @@ self.addEventListener('fetch', event => {
 
   // Games the visitor saved on purpose (works in both modes).
   if (url.pathname.startsWith('/games/play/')) {
+    // Cloudflare serves /games/play/x.html as /games/play/x: match the saved copy under either form.
+    const gameKey = url.pathname.endsWith('.html') ? url.pathname : url.pathname + '.html';
     event.respondWith((async () => {
       try {
         const res = await fetch(request, { cache: 'no-store' });
         if (res && res.ok) {
           const gamesCache = await caches.open(OFFLINE_GAMES_CACHE);
-          if (await gamesCache.match(request, { ignoreSearch: true })) {
+          if (await gamesCache.match(gameKey, { ignoreSearch: true })) {
             const clean = await stripRedirect(res.clone());
-            gamesCache.put(request, clean).catch(() => {});
+            gamesCache.put(gameKey, clean).catch(() => {});
           }
         }
         return res;
       } catch {
         const gamesCache = await caches.open(OFFLINE_GAMES_CACHE);
-        const cachedGame = await gamesCache.match(request, { ignoreSearch: true });
+        const cachedGame = await gamesCache.match(gameKey, { ignoreSearch: true });
         if (cachedGame) return await stripRedirect(cachedGame);
         if (!APP_MODE) return Response.error();
         const fallback = await caches.match('/games/index.html', { ignoreSearch: true });

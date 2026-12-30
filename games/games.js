@@ -230,7 +230,7 @@
   function setDownloadState(btn, saved) {
     btn.classList.toggle('is-saved', saved);
     btn.setAttribute('aria-pressed', saved ? 'true' : 'false');
-    btn.textContent = saved ? '✓ محفوظة أوفلاين' : '⬇ حفظ أوفلاين';
+    btn.textContent = saved ? '✓ محفوظة' : 'حفظ';
     btn.title = saved ? 'اضغط لإزالة النسخة المحفوظة بدون إنترنت' : 'حفظ اللعبة للعب بدون إنترنت';
   }
 

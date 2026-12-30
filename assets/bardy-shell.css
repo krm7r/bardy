@@ -128,7 +128,7 @@ html[data-theme="night"] .bs-side-footer a{color:#4ecda4}
 .bs-radio.is-playing .bs-radio-btn{background:#087f5b;color:#fff;border-color:#087f5b}
 .bs-radio.is-playing .bs-radio-ico{animation:bsPulse 1.4s infinite}
 @keyframes bsPulse{50%{transform:scale(1.25)}}
-@media(max-width:600px){.bs-radio{left:10px;top:calc(66px + env(safe-area-inset-top))}}
+@media(max-width:600px){.bs-radio{left:10px;top:calc(80px + env(safe-area-inset-top));bottom:auto}}
 .bs-radio-btn:active{cursor:grabbing}
 .bs-link{display:block;text-align:center;font-size:13px;color:#087f5b;font-weight:700}
 .bs-radio-btn{-webkit-touch-callout:none;transition:transform .15s,box-shadow .15s}
@@ -237,3 +237,14 @@ html[data-theme="night"] .bs-theme-icon-btn.active .bs-theme-glyph svg {
 /* روابط داخل إجابة الذكاء الاصطناعي */
 .answer-link{color:#087f5b;font-weight:600;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px;overflow-wrap:anywhere;unicode-bidi:isolate}
 .answer-link:hover{color:#055a41;text-decoration-thickness:2px}
+
+/* الوضع الليلي: الحاسبة ومحوّل العملات وصفحات المحتوى */
+html[data-theme="night"] .app-hero,html[data-theme="night"] .app-panel,html[data-theme="night"] .page-hero,html[data-theme="night"] .content-card,html[data-theme="night"] .info-note,html[data-theme="night"] .cur-card,html[data-theme="night"] .feat-item,html[data-theme="night"] .conv-box,html[data-theme="night"] .app-page .app-status{background:#1c2227;border-color:#38434c;color:#e6ebe8}
+html[data-theme="night"] .app-page h1,html[data-theme="night"] .app-page h2,html[data-theme="night"] .app-page h3,html[data-theme="night"] .page-hero h1,html[data-theme="night"] .content-card h2,html[data-theme="night"] .content-card h3,html[data-theme="night"] .feat-val,html[data-theme="night"] .cur-wrap .cur-card strong{color:#6fddb4}
+html[data-theme="night"] .app-page p,html[data-theme="night"] .app-muted,html[data-theme="night"] .app-kicker,html[data-theme="night"] .page-hero p,html[data-theme="night"] .content-card p,html[data-theme="night"] .content-card li,html[data-theme="night"] .lead,html[data-theme="night"] .conv-rate-note,html[data-theme="night"] .cur-meta,html[data-theme="night"] .feat-sub,html[data-theme="night"] .cur-card label,html[data-theme="night"] .history-list,html[data-theme="night"] .rates-table th,html[data-theme="night"] .rates-table td,html[data-theme="night"] .breadcrumb{color:#cbd5e1}
+html[data-theme="night"] .keypad .key,html[data-theme="night"] .conv-row,html[data-theme="night"] .conv-row select,html[data-theme="night"] .conv-row input,html[data-theme="night"] .conv-preset,html[data-theme="night"] .conv-swap,html[data-theme="night"] .table-tools input,html[data-theme="night"] .button-link.secondary{background:#262e35;color:#e6ebe8;border-color:#414d57}
+html[data-theme="night"] .keypad .key.operator{background:#3a3120;color:#f3d58a}
+html[data-theme="night"] .keypad .key.equals{background:#087f5b;color:#fff}
+html[data-theme="night"] .rates-table tr:hover td{background:#262e35}
+html[data-theme="night"] .site-header{background:#161b20;border-color:#38434c}
+html[data-theme="night"] .page-hero .eyebrow{background:#262e35;color:#e6ebe8;border-color:#414d57}

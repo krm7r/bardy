@@ -12,7 +12,6 @@
     { id: 'guard', title: 'حارس الحارة', cat: 'أكشن', thumb: '/games/thumbs/guard.webp', href: '/games/play/guard.html' },
     { id: 'neon-run', title: 'نيون رن', cat: 'سرعة', thumb: '/games/thumbs/neon-run.webp', href: '/games/play/neon-run.html' },
     { id: 'metro-rush', title: 'عدّاء المحطات', cat: 'جري', thumb: '/games/thumbs/metro-rush.webp', href: '/games/play/metro-rush.html' },
-    { id: 'mini-world', title: 'عالم الياسمين 3D', cat: 'مغامرة', thumb: '/games/thumbs/mini-world.webp', href: '/games/play/mini-world.html' },
     { id: 'hill-climb', title: 'تحدي الهضاب', cat: 'سباق', thumb: '/games/thumbs/hill-climb.webp', href: '/games/play/hill-climb.html' },
     { id: 'hole-swallow', title: 'الحفرة البلّاعة 3D', cat: '3D', thumb: '/games/thumbs/hole-swallow.webp', href: '/games/play/hole-swallow.html' },
     { id: 'stickman-fort', title: 'حصن الاستيكمان', cat: 'دفاع', thumb: '/games/thumbs/stickman-fort.webp', href: '/games/play/stickman-fort.html' },

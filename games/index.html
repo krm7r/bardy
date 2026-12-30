@@ -4,11 +4,18 @@
   <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#b8862b" /><link rel="manifest" href="/manifest.webmanifest" /><link rel="icon" href="/assets/favicon.png" type="image/png" />
   <title>ألعاب بردي</title>
-  <meta name="description" content="العب 10 ألعاب عربية ومصرية مجانية مباشرة في المتصفح: حارس الحارة، عدّاء المحطات، نيون رَن، عالم الياسمين، تحدي الهضاب، الحفرة البلّاعة والمزيد." />
+<meta property="og:type" content="website">
+<meta property="og:title" content="ألعاب بردي">
+<meta property="og:description" content="العب 9 ألعاب عربية ومصرية مجانية مباشرة في المتصفح: حارس الحارة، عدّاء المحطات، نيون رَن، تحدي الهضاب، الحفرة البلّاعة والمزيد.">
+<meta property="og:url" content="https://bardy.pages.dev/games">
+<meta property="og:image" content="https://bardy.pages.dev/assets/bardy-share-preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+
+  <meta name="description" content="العب 9 ألعاب عربية ومصرية مجانية مباشرة في المتصفح: حارس الحارة، عدّاء المحطات، نيون رَن، تحدي الهضاب، الحفرة البلّاعة والمزيد." />
   <link rel="canonical" href="https://bardy.pages.dev/games" />
   <link rel="stylesheet" href="/assets/bardy-apps.css?v=fix-3" />
   <link rel="stylesheet" href="/games/games.css?v=g7" />
-  <link rel="stylesheet" href="/assets/bardy-shell.css?v=fix-news-2" />
+  <link rel="stylesheet" href="/assets/bardy-shell.css?v=r5" />
   <link rel="stylesheet" href="/assets/bardy-ui.css?v=ui-4" />
 <script src="/assets/bardy-pwa.js?v=pwa-1" defer></script>
 </head>
@@ -23,9 +30,9 @@
     <section class="portal-hero">
       <div class="portal-hero-top">
         <div class="portal-hero-copy">
-          <span class="portal-badge">🎮 <span data-games-count>10</span> ألعاب مجانية · تعمل أوفلاين عند الحفظ</span>
+          <span class="portal-badge">🎮 <span data-games-count>9</span> ألعاب مجانية · تعمل أوفلاين عند الحفظ</span>
           <h1>صالة ألعاب بردي</h1>
-          <p>اختر لعبتك وابدأ فورًا داخل المتصفح — أكشن، جري، سباق، عالم مفتوح، وألغاز سريعة.</p>
+          <p>اختر لعبتك وابدأ فورًا داخل المتصفح — أكشن، جري، سباق، وألغاز سريعة.</p>
         </div>
         <button id="random-game-btn" class="portal-random-btn" type="button" title="اختر لعبة عشوائية وابدأ فورًا">
           <span aria-hidden="true">🎲</span>
@@ -38,7 +45,7 @@
           <input id="games-search" type="search" placeholder="ابحث عن لعبة..." autocomplete="off" />
         </label>
         <div class="portal-cats" role="tablist" aria-label="تصنيفات الألعاب">
-          <button class="cat-pill active" type="button" data-cat="all">الكل (<span data-games-count>10</span>)</button>
+          <button class="cat-pill active" type="button" data-cat="all">الكل (<span data-games-count>9</span>)</button>
           <button class="cat-pill" type="button" data-cat="action">أكشن وبقاء</button>
           <button class="cat-pill" type="button" data-cat="runner">جري وسباق</button>
           <button class="cat-pill" type="button" data-cat="3d">عالم 3D</button>
@@ -67,7 +74,7 @@
           <p>احمِ الحارة بالشبشب والفانوس واصمد أمام الموجات حتى الفجر.</p>
           <div class="arcade-actions">
             <button class="app-button arcade-play" type="button" data-iframe="/games/play/guard.html" data-name="حارس الحارة">العب الآن ▶</button>
-            <button class="arcade-dl" type="button" data-offline-url="/games/play/guard.html" aria-pressed="false" aria-label="حفظ حارس الحارة للعب بدون إنترنت" title="حفظ اللعبة للعب بدون إنترنت">⬇ حفظ أوفلاين</button>
+            <button class="arcade-dl" type="button" data-offline-url="/games/play/guard.html" aria-pressed="false" aria-label="حفظ حارس الحارة للعب بدون إنترنت" title="حفظ اللعبة للعب بدون إنترنت">حفظ</button>
           </div>
         </div>
       </article>
@@ -83,7 +90,7 @@
           <p>اركض بأقصى سرعة وسط مدينة النيون وتفادَ الحواجز.</p>
           <div class="arcade-actions">
             <button class="app-button arcade-play" type="button" data-iframe="/games/play/neon-run.html" data-name="نيون رَن">العب الآن ▶</button>
-            <button class="arcade-dl" type="button" data-offline-url="/games/play/neon-run.html" aria-pressed="false" aria-label="حفظ نيون رَن للعب بدون إنترنت" title="حفظ اللعبة للعب بدون إنترنت">⬇ حفظ أوفلاين</button>
+            <button class="arcade-dl" type="button" data-offline-url="/games/play/neon-run.html" aria-pressed="false" aria-label="حفظ نيون رَن للعب بدون إنترنت" title="حفظ اللعبة للعب بدون إنترنت">حفظ</button>
           </div>
         </div>
       </article>
@@ -99,26 +106,12 @@
           <p>اقفز فوق القطارات واجمع العملات في شوارع مصر.</p>
           <div class="arcade-actions">
             <button class="app-button arcade-play" type="button" data-iframe="/games/play/metro-rush.html" data-name="عدّاء المحطات">العب الآن ▶</button>
-            <button class="arcade-dl" type="button" data-offline-url="/games/play/metro-rush.html" aria-pressed="false" aria-label="حفظ عدّاء المحطات للعب بدون إنترنت" title="حفظ اللعبة للعب بدون إنترنت">⬇ حفظ أوفلاين</button>
+            <button class="arcade-dl" type="button" data-offline-url="/games/play/metro-rush.html" aria-pressed="false" aria-label="حفظ عدّاء المحطات للعب بدون إنترنت" title="حفظ اللعبة للعب بدون إنترنت">حفظ</button>
           </div>
         </div>
       </article>
 
-      <article class="arcade-card" data-cat="3d" data-title="عالم الياسمين mini open world مفتوح">
-        <div class="arcade-thumb" data-play-trigger="/games/play/mini-world.html" data-name="عالم الياسمين" role="button" tabindex="0" aria-label="تشغيل لعبة عالم الياسمين">
-          <img src="/games/thumbs/mini-world.webp" alt="لقطة من لعبة عالم الياسمين" loading="lazy" />
-          <span class="arcade-cat">عالم 3D</span>
-          <span class="arcade-play-badge" aria-hidden="true">▶</span>
-        </div>
-        <div class="arcade-body">
-          <h2>عالم الياسمين</h2>
-          <p>استكشف الحي بسيارتك، أنجز المهام، وادخل المباني بحرية.</p>
-          <div class="arcade-actions">
-            <button class="app-button arcade-play" type="button" data-iframe="/games/play/mini-world.html" data-name="عالم الياسمين">العب الآن ▶</button>
-            <button class="arcade-dl" type="button" data-offline-url="/games/play/mini-world.html" aria-pressed="false" aria-label="حفظ عالم الياسمين للعب بدون إنترنت" title="حفظ اللعبة للعب بدون إنترنت">⬇ حفظ أوفلاين</button>
-          </div>
-        </div>
-      </article>
+      
 
       <article class="arcade-card" data-cat="runner" data-title="تحدي الهضاب سباق سيارات جبال">
         <div class="arcade-thumb" data-play-trigger="/games/play/hill-climb.html" data-name="تحدي الهضاب" role="button" tabindex="0" aria-label="تشغيل لعبة تحدي الهضاب">
@@ -131,7 +124,7 @@
           <p>تحدَّ التلال والمنحدرات بسيارتك دون أن تنقلب.</p>
           <div class="arcade-actions">
             <button class="app-button arcade-play" type="button" data-iframe="/games/play/hill-climb.html" data-name="تحدي الهضاب">العب الآن ▶</button>
-            <button class="arcade-dl" type="button" data-offline-url="/games/play/hill-climb.html" aria-pressed="false" aria-label="حفظ تحدي الهضاب للعب بدون إنترنت" title="حفظ اللعبة للعب بدون إنترنت">⬇ حفظ أوفلاين</button>
+            <button class="arcade-dl" type="button" data-offline-url="/games/play/hill-climb.html" aria-pressed="false" aria-label="حفظ تحدي الهضاب للعب بدون إنترنت" title="حفظ اللعبة للعب بدون إنترنت">حفظ</button>
           </div>
         </div>
       </article>
@@ -147,7 +140,7 @@
           <p>ابلع كل ما في طريقك واكبر لتبتلع المدينة كاملة.</p>
           <div class="arcade-actions">
             <button class="app-button arcade-play" type="button" data-iframe="/games/play/hole-swallow.html" data-name="الحفرة البلّاعة">العب الآن ▶</button>
-            <button class="arcade-dl" type="button" data-offline-url="/games/play/hole-swallow.html" aria-pressed="false" aria-label="حفظ الحفرة البلّاعة للعب بدون إنترنت" title="حفظ اللعبة للعب بدون إنترنت">⬇ حفظ أوفلاين</button>
+            <button class="arcade-dl" type="button" data-offline-url="/games/play/hole-swallow.html" aria-pressed="false" aria-label="حفظ الحفرة البلّاعة للعب بدون إنترنت" title="حفظ اللعبة للعب بدون إنترنت">حفظ</button>
           </div>
         </div>
       </article>
@@ -163,7 +156,7 @@
           <p>وجّه المدفع، طوّر دفاعاتك، وصدّ موجات الأعداء.</p>
           <div class="arcade-actions">
             <button class="app-button arcade-play" type="button" data-iframe="/games/play/stickman-fort.html" data-name="حصن الاستيكمان">العب الآن ▶</button>
-            <button class="arcade-dl" type="button" data-offline-url="/games/play/stickman-fort.html" aria-pressed="false" aria-label="حفظ حصن الاستيكمان للعب بدون إنترنت" title="حفظ اللعبة للعب بدون إنترنت">⬇ حفظ أوفلاين</button>
+            <button class="arcade-dl" type="button" data-offline-url="/games/play/stickman-fort.html" aria-pressed="false" aria-label="حفظ حصن الاستيكمان للعب بدون إنترنت" title="حفظ اللعبة للعب بدون إنترنت">حفظ</button>
           </div>
         </div>
       </article>
@@ -179,7 +172,7 @@
           <p>30 مرحلة مليئة بالفخاخ المضحكة والتحديات المفاجئة.</p>
           <div class="arcade-actions">
             <button class="app-button arcade-play" type="button" data-iframe="/games/play/bazbooz.html" data-name="لعبة البزبوز">العب الآن ▶</button>
-            <button class="arcade-dl" type="button" data-offline-url="/games/play/bazbooz.html" aria-pressed="false" aria-label="حفظ لعبة البزبوز للعب بدون إنترنت" title="حفظ اللعبة للعب بدون إنترنت">⬇ حفظ أوفلاين</button>
+            <button class="arcade-dl" type="button" data-offline-url="/games/play/bazbooz.html" aria-pressed="false" aria-label="حفظ لعبة البزبوز للعب بدون إنترنت" title="حفظ اللعبة للعب بدون إنترنت">حفظ</button>
           </div>
         </div>
       </article>
@@ -195,7 +188,7 @@
           <p>ادمج الفواكه المتشابهة لتصنع أكبر بطّيخة ممكنة.</p>
           <div class="arcade-actions">
             <button class="app-button arcade-play" type="button" data-iframe="/games/play/watermelon.html" data-name="بطّيخة!">العب الآن ▶</button>
-            <button class="arcade-dl" type="button" data-offline-url="/games/play/watermelon.html" aria-pressed="false" aria-label="حفظ بطّيخة! للعب بدون إنترنت" title="حفظ اللعبة للعب بدون إنترنت">⬇ حفظ أوفلاين</button>
+            <button class="arcade-dl" type="button" data-offline-url="/games/play/watermelon.html" aria-pressed="false" aria-label="حفظ بطّيخة! للعب بدون إنترنت" title="حفظ اللعبة للعب بدون إنترنت">حفظ</button>
           </div>
         </div>
       </article>
@@ -211,7 +204,7 @@
           <p>تفادَ الفخاخ على بُعد شعرة واشحن طاقة التباطؤ.</p>
           <div class="arcade-actions">
             <button class="app-button arcade-play" type="button" data-iframe="/games/play/hairline.html" data-name="على آخر شعرة">العب الآن ▶</button>
-            <button class="arcade-dl" type="button" data-offline-url="/games/play/hairline.html" aria-pressed="false" aria-label="حفظ على آخر شعرة للعب بدون إنترنت" title="حفظ اللعبة للعب بدون إنترنت">⬇ حفظ أوفلاين</button>
+            <button class="arcade-dl" type="button" data-offline-url="/games/play/hairline.html" aria-pressed="false" aria-label="حفظ على آخر شعرة للعب بدون إنترنت" title="حفظ اللعبة للعب بدون إنترنت">حفظ</button>
           </div>
         </div>
       </article>
@@ -243,7 +236,7 @@
     <span><a href="/">الرئيسية</a> · <a href="/all">البحث</a> · <a href="/tools/weather">الطقس</a> · <a href="/tools/currencies">العملات</a> · <a href="/tools/matches">الماتشات</a> · <a href="/about">عن بردي</a></span>
   </footer>
 
-  <script src="/games/games.js?v=g9"></script>
-  <script src="/assets/bardy-shell.js?v=fix-3"></script>
+  <script src="/games/games.js?v=r4"></script>
+  <script src="/assets/bardy-shell.js?v=r4"></script>
 </body>
 </html>

@@ -320,7 +320,8 @@
   /* draggable floating button */
   const POS_KEY = 'bardy:radio-pos:v1';
   let dragMoved = false, longFired = false;
-  const clampPos = (x, y) => [Math.min(Math.max(6, x), Math.max(6, innerWidth - radio.offsetWidth - 6)), Math.min(Math.max(6, y), Math.max(6, innerHeight - radio.offsetHeight - 6))];
+  const minTop = () => (document.querySelector('.results-header, header.top, .top')?.offsetHeight || 0) + 6;
+  const clampPos = (x, y) => [Math.min(Math.max(6, x), Math.max(6, innerWidth - radio.offsetWidth - 6)), Math.min(Math.max(minTop(), y), Math.max(6, innerHeight - radio.offsetHeight - 6))];
   function placeRadio(x, y, persist) {
     [x, y] = clampPos(x, y); radio.style.left = x + 'px'; radio.style.top = y + 'px'; radio.style.bottom = 'auto';
     if (persist) { try { localStorage.setItem(POS_KEY, JSON.stringify({ x, y })); } catch {} }

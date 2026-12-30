@@ -338,3 +338,9 @@ html[data-theme="night"] .search-submit {
 html[data-theme="night"] .voice-search-button {
   color: #b5bcc2;
 }
+
+html body .lightbox .lightbox-panel{width:100vw!important;max-width:100vw!important;height:100dvh!important;max-height:100dvh!important;padding:0!important;border-radius:0!important;background:#000!important;overflow:hidden!important}
+html body .lightbox{padding:0!important;background:#000!important}
+html body .lightbox .lightbox-image{width:100vw!important;max-width:100vw!important;height:100dvh!important;max-height:100dvh!important;object-fit:contain!important;border-radius:0!important;background:#000!important}
+html body .lightbox .lightbox-caption{position:absolute;bottom:0;left:0;right:0;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:rgba(0,0,0,.55);color:#fff}
+html body .lightbox .lightbox-close,html body .lightbox .lightbox-nav{z-index:3}

@@ -7,10 +7,17 @@
   <link rel="manifest" href="/manifest.webmanifest" />
   <link rel="icon" href="/assets/favicon.png" type="image/png" />
   <title>بردي — ماتشات مصر</title>
+<meta property="og:type" content="website">
+<meta property="og:title" content="بردي — ماتشات مصر">
+<meta property="og:description" content="تابع مواعيد ونتائج مباريات الدوري المصري وأبطال أفريقيا والكونفدرالية ومنتخب مصر بتوقيت القاهرة، مع جدول الترتيب والعد التنازلي والتذكير بالتقويم.">
+<meta property="og:url" content="https://bardy.pages.dev/tools/matches">
+<meta property="og:image" content="https://bardy.pages.dev/assets/bardy-share-preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+
   <meta name="description" content="تابع مواعيد ونتائج مباريات الدوري المصري وأبطال أفريقيا والكونفدرالية ومنتخب مصر بتوقيت القاهرة، مع جدول الترتيب والعد التنازلي والتذكير بالتقويم." />
   <link rel="canonical" href="https://bardy.pages.dev/tools/matches" />
   <link rel="stylesheet" href="/assets/bardy-apps.css?v=fix-3" />
-  <link rel="stylesheet" href="/assets/bardy-shell.css?v=fix-news-2" />
+  <link rel="stylesheet" href="/assets/bardy-shell.css?v=r5" />
   <link rel="stylesheet" href="/assets/bardy-ui.css?v=ui-4" />
   <style>
     .mt-wrap{padding-top:22px;padding-bottom:46px;font-family:var(--bd-font,Tahoma,"Segoe UI",Arial,sans-serif);color:#202124}
@@ -314,7 +321,7 @@
     <span><a href="/">الرئيسية</a> · <a href="/tools/weather">الطقس</a> · <a href="/tools/currencies">العملات</a> · <a href="/tools/calc">الحاسبة</a> · <a href="/about">عن بردي</a></span>
   </footer>
 
-  <script src="/assets/bardy-shell.js?v=fix-4"></script>
+  <script src="/assets/bardy-shell.js?v=r4"></script>
   <script>
     (function () {
       "use strict";
@@ -465,7 +472,7 @@
       const TABS = [
         ["today", "ماتشات النهارده"],
         ["upcoming", "الجاية"],
-        ["results", "النتائج"],
+        ["results", "مباريات سابقة"],
         ["league", "الدوري والترتيب"],
       ];
 
@@ -997,7 +1004,7 @@
             <div class="mt-score-box">
               ${hasScore(m)
                 ? `<div class="mt-score mt-num mt-score-bidi" dir="rtl"><span>${m.homeScore}</span><span>-</span><span>${m.awayScore}</span></div><div class="mt-subtime">${esc(fmtTime(m.start))}</div>`
-                : `<div class="mt-kick">${esc(fmtTime(m.start))}</div><div class="mt-subtime">بتوقيت القاهرة</div>`}
+                : `<div class="mt-kick">${esc(fmtTime(m.start))}</div>`}
             </div>
             <div class="mt-team${fin && m.awayScore < m.homeScore ? " is-dim" : ""}">
               ${badgeHtml(m.away, "mt-sz-md")}

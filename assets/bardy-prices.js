@@ -69,6 +69,19 @@
       const symbol = String(now.next_1_hours?.summary?.symbol_code || now.next_6_hours?.summary?.symbol_code || '');
       const words = [['thunder', 'رعد'], ['rain', 'ممطر'], ['fog', 'شبورة'], ['partlycloudy', 'غائم جزئيًا'], ['cloudy', 'غائم'], ['fair', 'صافي غالبًا'], ['clear', 'صافي']];
       const result = { temp, city: json.cityArabicOrLocalized || json.city || city, condition: words.find(w => symbol.includes(w[0]))?.[1] || '', at: Date.now() };
+      const det = now.instant.details;
+      if (Number.isFinite(det.relative_humidity)) result.humidity = Math.round(det.relative_humidity);
+      if (Number.isFinite(det.wind_speed)) result.wind = Math.round(det.wind_speed * 3.6);
+      const dayOf = t => new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo' }).format(new Date(t));
+      const byDay = new Map();
+      for (const p of json.forecast.properties.timeseries) {
+        const v = p.data?.instant?.details?.air_temperature;
+        if (!p.time || !Number.isFinite(v)) continue;
+        const k = dayOf(p.time); if (!byDay.has(k)) byDay.set(k, []); byDay.get(k).push(v);
+      }
+      const today = byDay.get(dayOf(Date.now()));
+      if (today) { result.max = Math.round(Math.max(...today)); result.min = Math.round(Math.min(...today)); }
+      result.days = [...byDay].filter(([k]) => k > dayOf(Date.now())).slice(0, 3).map(([k, v]) => ({ name: new Date(k + 'T12:00:00Z').toLocaleDateString('ar-EG', { weekday: 'long', timeZone: 'UTC' }), max: Math.round(Math.max(...v)), min: Math.round(Math.min(...v)) }));
       try { localStorage.setItem(key, JSON.stringify(result)); } catch {}
       return result;
     } catch (e) {

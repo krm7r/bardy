@@ -393,7 +393,8 @@
     function detectSmartTool(query){
       const raw=String(query||'').trim(),norm=normalizeArabic(raw);
       if(!norm)return null;
-      if(/(دولار|يورو|ريال|درهم|عملات|عمله|صرف|ذهب|عيار|usd|eur|sar|gbp)/.test(norm))return 'currencies';
+      if(/(ذهب|دهب|عيار)/.test(norm))return 'gold';
+      if(/(دولار|يورو|ريال|درهم|عملات|عمله|صرف|usd|eur|sar|gbp)/.test(norm))return 'currencies';
       if(/(طقس|الجو|حاله الجو|درجه الحراره|حراره|ارصاد|مطر)/.test(norm))return 'weather';
       if(/(وقت صلاه|وقت الصلاه|موعد صلاه|موعد الصلاه|مواقيت الصلاه|مواعيد الصلاه|مواقيت صلاه|اذان|صلاه الفجر|صلاه الظهر|صلاه العصر|صلاه المغرب|صلاه العشاء)/.test(norm))return 'prayer';
       if(/^[0-9+\-*/().%\s]+$/.test(raw)&&/[+\-*/%]/.test(raw))return 'calc';
@@ -419,7 +420,7 @@
       const sdbBase='https://www.thesportsdb.com/api/v1/json/123/';
       const leagueId='4829';
       const arMap={'al ahly':'الأهلي','al ahly sc':'الأهلي','zamalek':'الزمالك','zamalek sc':'الزمالك','pyramids':'بيراميدز','pyramids fc':'بيراميدز','al masry':'المصري','al masry sc':'المصري','ceramica cleopatra':'سيراميكا كليوباترا','enppi':'إنبي','ismaily':'الإسماعيلي','al ittihad alexandria':'الاتحاد السكندري','al ittihad':'الاتحاد السكندري','smouha':'سموحة','pharco':'فاركو','zed':'زد','zed fc':'زد','bank al ahly':'البنك الأهلي','national bank of egypt':'البنك الأهلي','modern sport':'مودرن سبورت','modern future':'مودرن سبورت','el gouna':'الجونة','tala\'ea el gaish':'طلائع الجيش','talaea el gaish':'طلائع الجيش','ghazl el mahalla':'غزل المحلة','petrojet':'بتروجت','haras el hodood':'حرس الحدود','al mokawloon':'المقاولون العرب','arab contractors':'المقاولون العرب','el dakhleya':'الداخلية','baladiyat el mahalla':'بلدية المحلة','wadi degla':'وادي دجلة','kahraba ismailia':'كهرباء الإسماعيلية'};
-      const arName=n=>{const s=String(n||'').trim();if(!s)return 'فريق';if(/[\u0600-\u06FF]/.test(s))return s;const k=s.toLowerCase();return arMap[k]||Object.entries(arMap).find(([en])=>k.includes(en))?.[1]||s;};
+      const arName=n=>{const s=String(n||'').trim();if(!s)return 'فريق';if(/[\u0600-\u06FF]/.test(s))return s;const k=s.toLowerCase().replace(/-/g,' ');if(k.includes('mokawloon'))return 'المقاولون العرب';if(k.includes('abou qir'))return 'أبو قير للأسمدة';if(k.includes('asyut petroleum'))return 'بترول أسيوط';if(k==='el qanah')return 'القناة';if(k.includes('hodoud'))return 'حرس الحدود';return arMap[k]||Object.entries(arMap).find(([en])=>k.includes(en))?.[1]||s;};
       let badges={};
       try{const b=JSON.parse(localStorage.getItem('matchat:badges_v1')||'null');if(b?.v&&typeof b.v==='object')badges=b.v;}catch{}
       const findBadge=(en,direct)=>{if(direct)return direct;const k=String(en||'').toLowerCase().replace(/[^a-z0-9]/g,'');return badges[k]||badges[en]||'';};
@@ -459,7 +460,10 @@
           timeStr:fmtT(ms),
           dayStr:dayTag(ms),
           label:state==='in'?'مباشر':state==='post'?'انتهت':dayTag(ms),
-          comp:'الدوري المصري'
+          comp:'الدوري المصري',
+          id:ev.idEvent||'',
+          round:Number(ev.intRound)||0,
+          venue:({'Cairo International Stadium':'استاد القاهرة الدولي','30 June Stadium':'استاد 30 يونيو','Petrosport Stadium':'استاد بتروسبورت','Al Salam Stadium':'استاد السلام','Suez Stadium':'استاد السويس','Alexandria Stadium':'استاد الإسكندرية','Borg El Arab Stadium':'استاد برج العرب','Khaled Bichara Stadium':'استاد خالد بشارة'})[ev.strVenue]||ev.strVenue||''
         };
       };
       const pickTop=list=>{
@@ -468,15 +472,19 @@
         const live=clean.filter(m=>m.state==='in');
         const next=clean.filter(m=>m.state==='pre'&&m.ms>=now-7200000).sort((a,b)=>a.ms-b.ms);
         const past=clean.filter(m=>m.state==='post').sort((a,b)=>b.ms-a.ms);
-        const out=[...live,...next];
-        if(out.length<4)out.push(...past.slice(0,4-out.length));
-        return out.slice(0,4);
+        return [...live,...next.slice(0,Math.max(0,4-live.length)),...past.slice(0,3)];
       };
+      const getJson=path=>fetch(sdbBase+path,{signal:AbortSignal.timeout(7000)}).then(r=>r.ok?r.json():null).catch(()=>null);
       return Promise.all([
-        fetch(sdbBase+'eventsnextleague.php?id='+leagueId,{signal:AbortSignal.timeout(7000)}).then(r=>r.ok?r.json():null).catch(()=>null),
-        fetch(sdbBase+'eventspastleague.php?id='+leagueId,{signal:AbortSignal.timeout(7000)}).then(r=>r.ok?r.json():null).catch(()=>null)
-      ]).then(([nx,ps])=>{
-        const raw=[...(Array.isArray(nx?.events)?nx.events:[]),...(Array.isArray(ps?.events)?ps.events:[])];
+        getJson('eventsnextleague.php?id='+leagueId),
+        getJson('eventspastleague.php?id='+leagueId)
+      ]).then(async([nx,ps])=>{
+        const base=[...(Array.isArray(nx?.events)?nx.events:[]),...(Array.isArray(ps?.events)?ps.events:[])];
+        const rounds=[...new Set(base.filter(e=>e.intRound&&e.strSeason).map(e=>'eventsround.php?id='+leagueId+'&r='+e.intRound+'&s='+e.strSeason))];
+        const more=await Promise.all(rounds.map(getJson));
+        const byId=new Map();
+        [...base,...more.flatMap(x=>Array.isArray(x?.events)?x.events:[])].forEach(e=>byId.set(e.idEvent||e.strEvent+e.dateEvent,e));
+        const raw=[...byId.values()];
         const parsed=pickTop(raw.map(parseSdb));
         if(parsed.length)return parsed;
         try{
@@ -501,28 +509,32 @@
       const defs=[
         {title:'عيد الميلاد المجيد',m:1,d:7,cal:'قبطية',desc:'إجازة رسمية في مصر احتفالًا بعيد الميلاد المجيد وفق التقويم القبطي.'},
         {title:'ثورة 25 يناير وعيد الشرطة',m:1,d:25,cal:'ميلادية',desc:'ذكرى ثورة 25 يناير والاحتفال بعيد الشرطة المصرية، إجازة رسمية للقطاعين العام والخاص.'},
-        {title:'عيد الفطر المبارك',m:3,d:20,cal:'هجرية',approx:true,desc:'أول أيام عيد الفطر المبارك، إجازة رسمية لعدة أيام تُحدد رسميًا عقب استطلاع هلال شوال.'},
-        {title:'شم النسيم',m:4,d:13,cal:'قبطية',approx:true,desc:'عيد الربيع المصري الأصيل ويُحتفل به يوم الإثنين التالي لعيد القيامة المجيد.'},
         {title:'عيد تحرير سيناء',m:4,d:25,cal:'ميلادية',desc:'ذكرى استرداد شبه جزيرة سيناء عام 1982، إجازة رسمية في مصر.'},
         {title:'عيد العمال',m:5,d:1,cal:'ميلادية',desc:'احتفالية سنوية وتقدير لجهود العمال في مصر، وتُعد إجازة رسمية.'},
-        {title:'عيد الأضحى المبارك',m:5,d:27,cal:'هجرية',approx:true,desc:'يبدأ بوقفة عرفات ثم أيام العيد، وتُحدد المواعيد الرسمية وفق رؤية هلال ذي الحجة.'},
-        {title:'رأس السنة الهجرية',m:6,d:16,cal:'هجرية',approx:true,desc:'بداية العام الهجري الجديد، إجازة رسمية تُثبّت رسميًا بعد استطلاع هلال محرم.'},
         {title:'ثورة 30 يونيو',m:6,d:30,cal:'ميلادية',desc:'إجازة رسمية بمناسبة ذكرى ثورة 30 يونيو.'},
         {title:'ثورة 23 يوليو',m:7,d:23,cal:'ميلادية',desc:'الذكرى الوطنية لثورة 23 يوليو 1952، إجازة رسمية في جميع أنحاء مصر.'},
-        {title:'المولد النبوي الشريف',m:8,d:25,cal:'هجرية',approx:true,desc:'ذكرى مولد النبي محمد ﷺ، إجازة رسمية تُحدد وفق الحسابات والرؤية الشرعية.'},
-        {title:'عيد القوات المسلحة (نصر أكتوبر)',m:10,d:6,cal:'ميلادية',desc:'ذكرى انتصارات حرب أكتوبر المجيدة عام 1973، إجازة رسمية في مصر.'}
+        {title:'عيد القوات المسلحة (نصر أكتوبر)',m:10,d:6,cal:'ميلادية',desc:'ذكرى انتصارات حرب أكتوبر المجيدة عام 1973، إجازة رسمية في مصر.'},
       ];
+      const hf=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{day:'numeric',month:'numeric',timeZone:'UTC'});
+      const hijri=[[1,1,'رأس السنة الهجرية'],[10,1,'يوم عاشوراء'],[12,3,'المولد النبوي الشريف'],[1,7,'أول رجب'],[27,7,'ذكرى الإسراء والمعراج'],[1,8,'أول شعبان'],[15,8,'ليلة النصف من شعبان'],[1,9,'أول رمضان'],[27,9,'ليلة القدر'],[1,10,'عيد الفطر المبارك'],[9,12,'وقفة عرفات'],[10,12,'عيد الأضحى المبارك']];
+      for(let i=-45;i<=355;i++){
+        const d=new Date(todayMs+i*dayMs),p=Object.fromEntries(hf.formatToParts(d).map(x=>[x.type,Number(x.value)]));
+        const h=hijri.find(x=>x[0]===p.day&&x[1]===p.month);
+        if(h)defs.push({title:h[2],at:d.getTime(),cal:'هجرية',approx:true,desc:'الموعد حسابي حسب تقويم أم القرى، وقد يختلف يومًا حسب رؤية الهلال.'});
+      }
+      const easter=y=>{const a=y%4,b=y%7,c=y%19,d=(19*c+15)%30,e=(2*a+4*b-d+34)%7,m=Math.floor((d+e+114)/31),day=(d+e+114)%31+1;return Date.UTC(y,m-1,day+13,12);};
+      for(const y of [year,year+1]){const at=easter(y)+dayMs,n=Math.round((at-todayMs)/dayMs);if(n>=-45&&n<=355)defs.push({title:'شم النسيم',at,cal:'قبطية',desc:'عيد الربيع المصري، ويوافق اليوم التالي لعيد القيامة المجيد.'});}
       const months=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
       const items=defs.map(e=>{
-        let targetMs=Date.UTC(year,e.m-1,e.d,12,0,0);
+        let targetMs=e.at??Date.UTC(year,e.m-1,e.d,12,0,0);
         let diff=Math.round((targetMs-todayMs)/dayMs);
-        if(diff<-45){
+        if(diff<-45&&!e.at){
           targetMs=Date.UTC(year+1,e.m-1,e.d,12,0,0);
           diff=Math.round((targetMs-todayMs)/dayMs);
         }
         return {
           title:e.title,
-          date:`${e.d} ${months[e.m-1]}`,
+          date:`${new Date(targetMs).getUTCDate()} ${months[new Date(targetMs).getUTCMonth()]}`,
           gregorian_date:new Date(targetMs).toISOString().slice(0,10),
           calendar:e.cal,
           approx:Boolean(e.approx),
@@ -551,27 +563,29 @@
           ${evPrayerBlock(matchedCity,data)}
         </section>`;
       }
+      if(tool==='gold'){
+        const g=window.BardyPrices.read().gold;
+        if(!g?.g21)return '';
+        const tile=(label,v,main)=>`<div class="sc-tile${main?' is-main':''}"><span>${label}</span><b>${esc(window.BardyPrices.money(v,0))}</b><small>${label.startsWith('عيار')?'ج.م للجرام':'ج.م'}</small></div>`;
+        return `<section class="smart-tool-card sc-card is-gold" data-smart-tool="gold">
+          <div class="smart-tool-head"><div class="smart-tool-title"><strong>أسعار الذهب</strong></div><a class="smart-tool-more" href="/tools/currencies">كل الأسعار ←</a></div>
+          <div class="sc-tiles">${tile('عيار 24',g.g24)}${tile('عيار 21',g.g21,true)}${tile('عيار 18',g.g18)}${tile('الجنيه الذهب',g.g21*8)}</div>
+          <div class="sc-note">سعر تقديري من السعر العالمي، بدون مصنعية · ${esc(window.BardyPrices.time(g.at))}</div>
+        </section>`;
+      }
       if(tool==='currencies'){
         const saved=window.BardyPrices.read();
         const round=n=>n?Number(n.toFixed(2)):0;
         const usd=round(saved.fx?.USD),eur=round(saved.fx?.EUR),sar=round(saved.fx?.SAR);
-        const gold21=saved.gold?.g21?window.BardyPrices.money(saved.gold.g21,0):'';
-        if(!usd)return '';
+                if(!usd)return '';
         const map={USD:usd};if(eur)map.EUR=eur;if(sar)map.SAR=sar;
         let defaultCur=/يورو|eur/i.test(q)?'EUR':/ريال|sar/i.test(q)?'SAR':'USD';
         if(!map[defaultCur])defaultCur='USD';
         const rate=map[defaultCur];
-        return `<section class="smart-tool-card" data-smart-tool="currencies">
-          <div class="smart-tool-head">
-            <div class="smart-tool-title"><span>💱</span><strong>أسعار الصرف اليوم</strong></div>
-            <a class="smart-tool-more" href="/tools/currencies">تفاصيل أكثر ←</a>
-          </div>
-          <div class="smart-tool-pills">
-            ${usd?`<span class="smart-pill">الدولار: <b>${esc(usd)} ج.م</b></span>`:''}
-            ${eur?`<span class="smart-pill">اليورو: <b>${esc(eur)} ج.م</b></span>`:''}
-            ${sar?`<span class="smart-pill">الريال: <b>${esc(sar)} ج.م</b></span>`:''}
-            ${gold21?`<span class="smart-pill">ذهب 21 (تقديري): <b>${esc(gold21)} ج.م</b></span>`:''}
-          </div>
+        const tile=(label,v)=>v?`<div class="sc-tile"><span>${label}</span><b>${esc(v.toFixed(2))}</b><small>ج.م</small></div>`:'';
+        return `<section class="smart-tool-card sc-card" data-smart-tool="currencies">
+          <div class="smart-tool-head"><div class="smart-tool-title"><strong>أسعار العملات</strong></div><a class="smart-tool-more" href="/tools/currencies">كل الأسعار ←</a></div>
+          <div class="sc-tiles">${tile('الدولار الأمريكي',usd)}${tile('اليورو',eur)}${tile('الريال السعودي',sar)}</div>
           <div class="smart-converter" data-rates='${esc(JSON.stringify(map))}'>
             <input class="smart-conv-input" type="number" step="any" min="0" value="1" data-conv-foreign aria-label="المبلغ بالعملة الأجنبية">
             <select class="smart-conv-select" data-conv-currency aria-label="اختر العملة">
@@ -583,25 +597,19 @@
             <input class="smart-conv-input" type="number" step="any" min="0" value="${esc(rate.toFixed(2))}" data-conv-egp aria-label="المبلغ بالجنيه المصري">
             <span class="smart-conv-unit">ج.م</span>
           </div>
+          <div class="sc-note">${esc(window.BardyPrices.time(saved.fx?.at))}</div>
         </section>`;
       }
       if(tool==='weather'){
-        const w=data?.weather||data?.current||data||{};
-        const temp=w?.temp!=null?Math.round(Number(w.temp))+'°م':(w?.temperature!=null?Math.round(Number(w.temperature))+'°م':'—');
-        const city=w?.city||w?.location||'القاهرة';
-        const desc=w?.description||w?.condition||'حالة الطقس مستقرة';
-        const humidity=w?.humidity!=null?`الرطوبة ${w.humidity}%`:'';
-        const wind=w?.wind!=null?`الرياح ${w.wind} كم/س`:'';
-        const extra=[humidity,wind].filter(Boolean).join(' · ');
-        return `<section class="smart-tool-card is-weather" data-smart-tool="weather">
-          <div class="smart-tool-head">
-            <div class="smart-tool-title"><span>☀️</span><strong>حالة الطقس — ${esc(city)}</strong></div>
-            <a class="smart-tool-more" href="/tools/weather">تفاصيل الطقس ←</a>
-          </div>
-          <div class="smart-weather-row">
-            <div class="smart-weather-temp">${esc(temp)}</div>
-            <div class="smart-weather-meta"><strong>${esc(desc)}</strong>${extra?`<span>${esc(extra)}</span>`:''}</div>
-          </div>
+        const w=data||{};
+        if(w.temp==null)return '';
+        const info=[w.humidity!=null?['الرطوبة',w.humidity+'%']:null,w.wind!=null?['الرياح',w.wind+' كم/س']:null,w.max!=null?['العظمى',w.max+'°']:null,w.min!=null?['الصغرى',w.min+'°']:null].filter(Boolean);
+        const days=(w.days||[]).map(d=>`<div class="sc-tile"><span>${esc(d.name)}</span><b>${esc(d.max)}° / ${esc(d.min)}°</b></div>`).join('');
+        return `<section class="smart-tool-card sc-card is-weather" data-smart-tool="weather">
+          <div class="smart-tool-head"><div class="smart-tool-title"><strong>الطقس في ${esc(w.city||'القاهرة')}</strong></div><a class="smart-tool-more" href="/tools/weather">التفاصيل ←</a></div>
+          <div class="sc-now"><b>${esc(Math.round(w.temp))}°</b><span>${esc(w.condition||'')}</span></div>
+          <div class="sc-tiles">${info.map(([k,v])=>`<div class="sc-tile"><span>${k}</span><b>${esc(v)}</b></div>`).join('')}</div>
+          ${days?`<div class="sc-note">الأيام الجاية</div><div class="sc-tiles">${days}</div>`:''}
         </section>`;
       }
       if(tool==='calc'){
@@ -628,31 +636,33 @@
           if(!src)return fb;
           return `<span class="sm-crest is-img"><img src="${esc(src)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none';this.nextElementSibling.style.display='grid'"><span class="sm-crest" style="display:none;background:${bg}">${esc(ch)}</span></span>`;
         };
-        const rows=list.map(m=>{
+        const fullDay=ms=>ms?new Date(ms).toLocaleDateString('ar-EG-u-nu-latn',{timeZone:'Africa/Cairo',weekday:'long',day:'numeric',month:'long'}):'';
+        const row=m=>{
           const isLive=m.state==='in';
-          const isFin=m.state==='post'&&m.homeScore!==''&&m.awayScore!=='';
-          const mid=isLive
-            ? `<strong class="sm-score">${esc(m.homeScore)} - ${esc(m.awayScore)}</strong><small>مباشر</small>`
-            : isFin
-            ? `<strong class="sm-score">${esc(m.homeScore)} - ${esc(m.awayScore)}</strong><small>انتهت</small>`
+          const scored=m.homeScore!==''&&m.awayScore!=='';
+          const mid=isLive||(m.state==='post'&&scored)
+            ? `<strong class="sm-score">${esc(m.homeScore)} - ${esc(m.awayScore)}</strong><small>${isLive?'مباشر':'انتهت'}</small>`
             : `<strong>${esc(m.timeStr||'—')}</strong><small>${esc(m.dayStr||m.label||'')}</small>`;
+          const meta=[fullDay(m.ms),m.round?'الأسبوع '+m.round:'',m.venue].filter(Boolean).join(' · ');
           return `<a class="sm-row${isLive?' is-live':''}" href="/tools/matches">
             <div class="sm-side is-home"><span class="sm-name">${esc(m.home)}</span>${crest(m.home,m.homeBadge)}</div>
             <div class="sm-mid">${mid}</div>
             <div class="sm-side is-away">${crest(m.away,m.awayBadge)}<span class="sm-name">${esc(m.away)}</span></div>
+            <div class="sm-meta">${esc(meta)}</div>
           </a>`;
-        }).join('');
+        };
+        const group=(title,items)=>items.length?`<h3 class="sm-group">${title}</h3><div class="sm-list">${items.map(row).join('')}</div>`:'';
         const body=list.length
-          ? `<div class="sm-list">${rows}</div>`
+          ? group('المباريات القادمة',list.filter(m=>m.state!=='post'))+group('مباريات سابقة',list.filter(m=>m.state==='post'))
           : `<div class="sm-empty">لا توجد مباريات متاحة حاليًا من الدوري المصري.</div>`;
         return `<section class="smart-tool-card is-matches-card" data-smart-tool="matches">
           <div class="sm-head">
-            <span class="sm-badge">⚽ أهم مباريات الدوري المصري</span>
+            <span class="sm-badge">⚽ الدوري المصري</span>
             ${liveCount>0?`<span class="sm-live-pill">${liveCount} مباشر</span>`:''}
           </div>
           ${body}
           <div class="sm-foot">
-            <span class="sm-sub">مواعيد ونتائج بتوقيت القاهرة</span>
+            
             <a class="sm-cta" href="/tools/matches">كل الماتشات</a>
           </div>
         </section>`;
@@ -780,5 +790,5 @@
     function setupMediaInteractions(){document.querySelectorAll('[data-all-img-open]').forEach(btn=>{if(btn.dataset.allImgBound==='1')return;btn.dataset.allImgBound='1';btn.addEventListener('click',()=>openLightbox(window.__bardyAllImages||[],Number(btn.dataset.allImgOpen)));});document.querySelectorAll('[data-gallery]').forEach(gallery=>{const images=JSON.parse(gallery.dataset.galleryImages||'[]'),hero=gallery.querySelector('[data-gallery-open]'),img=hero?.querySelector('img');gallery.querySelectorAll('[data-gallery-thumb]').forEach(thumb=>thumb.addEventListener('click',()=>{const index=Number(thumb.dataset.index),item=images[index];if(!item)return;img.src=item.src;img.alt=item.title||'';gallery.querySelectorAll('[data-gallery-thumb]').forEach(x=>x.classList.toggle('active',x===thumb));hero.dataset.index=String(index);}));hero?.addEventListener('click',()=>openLightbox(images,Number(hero.dataset.index||0)));});document.querySelectorAll('[data-image-grid]').forEach(grid=>{const images=JSON.parse(grid.dataset.imageGridImages||'[]');grid.querySelectorAll('[data-grid-open]').forEach(card=>card.addEventListener('click',()=>openLightbox(images,Number(card.dataset.index||0))));});}
     function openLightbox(images,index){let box=document.getElementById('mediaLightbox');if(!box){box=document.createElement('div');box.id='mediaLightbox';box.className='lightbox';box.innerHTML='<div class="lightbox-panel" role="dialog" aria-modal="true"><button class="lightbox-close" type="button" aria-label="إغلاق">×</button><button class="lightbox-nav lightbox-prev" type="button" aria-label="الصورة السابقة">›</button><button class="lightbox-nav lightbox-next" type="button" aria-label="الصورة التالية">‹</button><img class="lightbox-image" alt=""><div class="lightbox-caption"></div></div>';document.body.appendChild(box);box.addEventListener('click',e=>{if(e.target===box||e.target.closest('.lightbox-close'))box.classList.remove('open');});box.querySelector('.lightbox-prev').addEventListener('click',()=>show(-1));box.querySelector('.lightbox-next').addEventListener('click',()=>show(1));}box._images=images;box._index=index;box.classList.add('open');show(0);function show(delta){box._index=(box._index+delta+box._images.length)%box._images.length;const item=box._images[box._index];box.querySelector('.lightbox-image').src=item.src;box.querySelector('.lightbox-image').alt=item.title||'';box.querySelector('.lightbox-caption').textContent=item.title||'';}}
 
-    async function runSearch(q,page=1,type=DEFAULT_SEARCH_TYPE){document.body.dataset.view='results';document.querySelector('.top').style.display='none';document.querySelector('footer').style.display='none';document.getElementById('app').innerHTML=`<section class="results-page"><header class="results-header"><button class="mobile-menu-button" type="button" data-menu-open aria-label="فتح قائمة بردي" aria-expanded="false">☰</button><a href="/" class="top-brand" id="resultsHome"><img class="logo-image" src="/assets/bardy-logo.webp" alt="بردي"></a><div class="results-hero-logo"><img src="/assets/bardy-logo.webp" alt="بردي"></div>${searchBox(q,'resultsSearch',type)}<img class="flag-logo" src="/assets/flag-search-logo.webp" alt="علم مصر وعدسة البحث"></header><main class="results-main"><p class="query-suggestion" id="querySuggestion" hidden></p><div class="news-filters" id="newsFilters" ${type==='news'?'':'hidden'}></div><section class="result-list" id="resultList"></section><nav class="pagination" aria-label="صفحات النتائج" hidden></nav></main></section>`;document.getElementById('resultsHome').addEventListener('click',e=>{e.preventDefault();window.location.href='/';});bindSearch();document.querySelector('.search-tab.active')?.scrollIntoView({block:'nearest',inline:'center'});if(type==='games'){location.replace('/games');return;}if((type==='web'||type==='all')&&!String(q||'').trim()){const daily=['سعر الدولار اليوم في مصر','أسعار الذهب اليوم في مصر','أخبار مصر اليوم','حالة الطقس في القاهرة','مواعيد مباريات اليوم','أهم المعالم السياحية في مصر'];const targetBase=type==='web'?'/web':'/all';const heading=type==='web'?'ابدأ البحث في الويب':'ابدأ البحث في بردي';const chips=daily.map(t=>`<a class="web-quick-chip" href="${targetBase}?q=${encodeURIComponent(t)}">${esc(t)}</a>`).join('');document.getElementById('resultList').innerHTML=`<div class="empty web-empty web-daily-card"><strong>${heading}</strong><span>اختر من عمليات البحث اليومية السريعة أو اكتب ما تبحث عنه في الأعلى:</span><div class="web-quick-chips">${chips}</div></div>`;restoreScroll();return;}try{const defaultQuery=['answers','info','images','videos'].includes(type)&&!q?'مصر':q;const loadingList=document.getElementById('resultList');if((type==='all'||type==='web'||type==='images')&&String(q||'').length>SEARCH_QUERY_MAX){loadingList.innerHTML=queryTooLongCard(q,SEARCH_QUERY_MAX);restoreScroll();return;}if(type==='answers')loadingList.innerHTML=answerLoadingCard(defaultQuery);if(type==='web')loadingList.innerHTML=webLoadingCard();if(type==='images')loadingList.innerHTML=imageLoadingCard();if(type==='events')loadingList.innerHTML=eventsSkeleton();let data=null,infoData=null,webAnswerPromise=null,smartTool=null,smartToolPromise=null;if(type==='events'){const evCity=evGetCity();const evCObj=EV_CITIES.find(x=>x.name===evCity)||EV_CITIES[0];const [wRes,cRes,nRes,pRes]=await Promise.allSettled([window.BardyPrices.weather(evCity),window.BardyPrices.refresh(),fetchSearchData('أخبار مصر اليوم',1,'news'),fetchWorkerUrl(`/api/worker/app/prayer?city=${encodeURIComponent(evCity)}&lat=${evCObj.lat}&lng=${evCObj.lng}`,{timeoutMs:6000},0)]);data=buildLocalEgyptEvents();infoData={city:evCity,weatherData:wRes.status==='fulfilled'?wRes.value:null,currData:cRes.status==='fulfilled'?cRes.value:null,newsData:nRes.status==='fulfilled'?nRes.value:null,prayerData:pRes.status==='fulfilled'?pRes.value:null};}else if(type==='answers'){const answerResult=await Promise.allSettled([fetchSearchData(defaultQuery,page,'answers')]).then(r=>r[0]);data=answerResult.status==='fulfilled'?answerResult.value:null;}else{smartTool=(type==='all'&&page===1)?detectSmartTool(defaultQuery):null;if(smartTool==='currencies')smartToolPromise=window.BardyPrices.refresh();else if(smartTool==='weather')smartToolPromise=window.BardyPrices.weather((EV_CITIES.find(c=>defaultQuery.includes(c.name))||EV_CITIES[0]).name);else if(smartTool==='prayer'){const pCity=(EV_CITIES.find(c=>normalizeArabic(defaultQuery).includes(normalizeArabic(c.name)))||{}).name||evGetCity();const pObj=EV_CITIES.find(c=>c.name===pCity)||EV_CITIES[0];smartToolPromise=fetchWorkerUrl(`/api/worker/app/prayer?city=${encodeURIComponent(pCity)}&lat=${pObj.lat}&lng=${pObj.lng}`,{timeoutMs:6000},0).catch(()=>null);}else if(smartTool==='calc')smartToolPromise=Promise.resolve({});else if(smartTool==='matches')smartToolPromise=fetchSmartMatches();else if(type==='all'&&page===1&&defaultQuery.trim())webAnswerPromise=fetchSearchData(defaultQuery,1,'answers').catch(err=>{console.error('[Bardy AI] Service unavailable:',err?.status||'network_error',err?.message||err);return null;});data=await fetchSearchData(defaultQuery,page,type);}if(!data?.success)throw Error(data?.error||'search failed');if(type==='news')renderNewsFilters(data);const suggestion=document.getElementById('querySuggestion');if(suggestion&&data.suggestion&&data.rewrittenQuery&&data.rewrittenQuery!==q){suggestion.hidden=false;suggestion.innerHTML='<span>'+esc(data.suggestion)+'</span> <button type="button" class="use-suggestion" data-use-rewrite>استخدم الاقتراح</button>';suggestion.querySelector('[data-use-rewrite]').addEventListener('click',()=>{location.href=tabPagePath(type)+'?q='+encodeURIComponent(data.rewrittenQuery);});}const status=document.getElementById('resultStatus');if(status)status.textContent='';const list=document.getElementById('resultList');renderPagination(data,type);list.innerHTML=renderResults(data,type,defaultQuery,infoData);if(type==='all'&&page===1&&!smartTool&&webAnswerPromise&&!data?.ai){const pending=document.createElement('div');pending.className='web-ai-overview-slot';pending.dataset.aiPending='true';pending.innerHTML=answerLoadingCard(defaultQuery);list.insertBefore(pending,list.firstChild);}if(type==='events'){const evRoot=list.querySelector('[data-events-ui]');evApply(evRoot);evDetectCityOnce(evRoot);}if(type==='all'&&page===1){if(smartTool&&smartToolPromise){smartToolPromise.then(toolData=>{if(!toolData&&smartTool!=='calc'&&smartTool!=='prayer'&&smartTool!=='matches')return;const htmlCard=renderSmartToolCard(smartTool,toolData,defaultQuery);if(!htmlCard)return;const slot=document.createElement('div');slot.className='web-ai-overview-slot';slot.innerHTML=htmlCard;list.insertBefore(slot,list.firstChild);bindSmartToolCard(slot);});}else{const inlineAi=data?.ai&&(data.ai.answer||data.ai.items?.[0]?.text)?{success:true,...data.ai}:null;if(inlineAi){const overview=document.createElement('div');overview.className='web-ai-overview-slot';overview.innerHTML=renderAnswerCard(inlineAi,defaultQuery,true);list.insertBefore(overview,list.firstChild);syncAnswerExpanders();}else if(webAnswerPromise){const timeout=new Promise(resolve=>setTimeout(()=>{console.warn('[Bardy AI] Timed out');resolve(null);},15000));Promise.race([webAnswerPromise,timeout]).then(answerData=>{const text=answerData?.items?.[0]?.text||answerData?.items?.[0]?.description||answerData?.answer;const pending=list.querySelector('[data-ai-pending]');if(!answerData?.success||!text){if(answerData&&!answerData.success)console.error('[Bardy AI] Error response:',answerData?.status||answerData?.code||403,answerData?.error||'unavailable');pending?.remove();return;}const overview=document.createElement('div');overview.className='web-ai-overview-slot';overview.innerHTML=renderAnswerCard(answerData,defaultQuery,true);if(pending)pending.replaceWith(overview);else list.insertBefore(overview,list.firstChild);syncAnswerExpanders();}).catch(err=>{list.querySelector('[data-ai-pending]')?.remove();console.error('[Bardy AI] Failed:',err?.status||'unknown',err);});}}}setupReaderInteractions();setupMediaInteractions();setupVideoInteractions();syncAnswerExpanders();restoreScroll();}catch(e){const status=document.getElementById('resultStatus');if(status)status.textContent='تعذر تنفيذ البحث';const list=document.getElementById('resultList');list.innerHTML=e?.code==='query_too_long'?queryTooLongCard(q,e.maxLength||SEARCH_QUERY_MAX):type==='answers'?answerErrorCard(q):type==='web'?webErrorCard(q):type==='images'?imageErrorCard(q):type==='events'?eventsErrorCard():genericSearchErrorCard(q);if(['all','answers','web','images','events','videos','news'].includes(type))list.querySelector('.answer-retry')?.addEventListener('click',()=>runSearch(q,page,type));console.error(e);}}
+    async function runSearch(q,page=1,type=DEFAULT_SEARCH_TYPE){document.body.dataset.view='results';document.querySelector('.top').style.display='none';document.querySelector('footer').style.display='none';document.getElementById('app').innerHTML=`<section class="results-page"><header class="results-header"><button class="mobile-menu-button" type="button" data-menu-open aria-label="فتح قائمة بردي" aria-expanded="false">☰</button><a href="/" class="top-brand" id="resultsHome"><img class="logo-image" src="/assets/bardy-logo.webp" alt="بردي"></a><div class="results-hero-logo"><img src="/assets/bardy-logo.webp" alt="بردي"></div>${searchBox(q,'resultsSearch',type)}<img class="flag-logo" src="/assets/flag-search-logo.webp" alt="علم مصر وعدسة البحث"></header><main class="results-main"><p class="query-suggestion" id="querySuggestion" hidden></p><div class="news-filters" id="newsFilters" ${type==='news'?'':'hidden'}></div><section class="result-list" id="resultList"></section><nav class="pagination" aria-label="صفحات النتائج" hidden></nav></main></section>`;document.getElementById('resultsHome').addEventListener('click',e=>{e.preventDefault();window.location.href='/';});bindSearch();document.querySelector('.search-tab.active')?.scrollIntoView({block:'nearest',inline:'center'});if(type==='games'){location.replace('/games');return;}if((type==='web'||type==='all')&&!String(q||'').trim()){const daily=['سعر الدولار اليوم في مصر','أسعار الذهب اليوم في مصر','أخبار مصر اليوم','حالة الطقس في القاهرة','مواعيد مباريات اليوم','أهم المعالم السياحية في مصر'];const targetBase=type==='web'?'/web':'/all';const heading=type==='web'?'ابدأ البحث في الويب':'ابدأ البحث في بردي';const chips=daily.map(t=>`<a class="web-quick-chip" href="${targetBase}?q=${encodeURIComponent(t)}">${esc(t)}</a>`).join('');document.getElementById('resultList').innerHTML=`<div class="empty web-empty web-daily-card"><strong>${heading}</strong><span>اختر من عمليات البحث اليومية السريعة أو اكتب ما تبحث عنه في الأعلى:</span><div class="web-quick-chips">${chips}</div></div>`;restoreScroll();return;}if(type==='answers'&&!String(q||'').trim()){document.getElementById('resultList').innerHTML='<div class="empty web-empty web-daily-card"><strong>أهلًا 👋</strong><span>اكتب سؤالك في الأعلى وبردي AI يرد عليك.</span></div>';restoreScroll();return;}try{const defaultQuery=['answers','info','images','videos'].includes(type)&&!q?'مصر':q;const loadingList=document.getElementById('resultList');if((type==='all'||type==='web'||type==='images')&&String(q||'').length>SEARCH_QUERY_MAX){loadingList.innerHTML=queryTooLongCard(q,SEARCH_QUERY_MAX);restoreScroll();return;}if(type==='answers')loadingList.innerHTML=answerLoadingCard(defaultQuery);if(type==='web')loadingList.innerHTML=webLoadingCard();if(type==='images')loadingList.innerHTML=imageLoadingCard();if(type==='events')loadingList.innerHTML=eventsSkeleton();let data=null,infoData=null,webAnswerPromise=null,smartTool=null,smartToolPromise=null;if(type==='events'){const evCity=evGetCity();const evCObj=EV_CITIES.find(x=>x.name===evCity)||EV_CITIES[0];const [wRes,cRes,nRes,pRes]=await Promise.allSettled([window.BardyPrices.weather(evCity),window.BardyPrices.refresh(),fetchSearchData('أخبار مصر اليوم',1,'news'),fetchWorkerUrl(`/api/worker/app/prayer?city=${encodeURIComponent(evCity)}&lat=${evCObj.lat}&lng=${evCObj.lng}`,{timeoutMs:6000},0)]);data=buildLocalEgyptEvents();infoData={city:evCity,weatherData:wRes.status==='fulfilled'?wRes.value:null,currData:cRes.status==='fulfilled'?cRes.value:null,newsData:nRes.status==='fulfilled'?nRes.value:null,prayerData:pRes.status==='fulfilled'?pRes.value:null};}else if(type==='answers'){const answerResult=await Promise.allSettled([fetchSearchData(defaultQuery,page,'answers')]).then(r=>r[0]);data=answerResult.status==='fulfilled'?answerResult.value:null;}else{smartTool=(type==='all'&&page===1)?detectSmartTool(defaultQuery):null;if(smartTool==='currencies'||smartTool==='gold')smartToolPromise=window.BardyPrices.refresh();else if(smartTool==='weather')smartToolPromise=window.BardyPrices.weather((EV_CITIES.find(c=>defaultQuery.includes(c.name))||EV_CITIES[0]).name);else if(smartTool==='prayer'){const pCity=(EV_CITIES.find(c=>normalizeArabic(defaultQuery).includes(normalizeArabic(c.name)))||{}).name||evGetCity();const pObj=EV_CITIES.find(c=>c.name===pCity)||EV_CITIES[0];smartToolPromise=fetchWorkerUrl(`/api/worker/app/prayer?city=${encodeURIComponent(pCity)}&lat=${pObj.lat}&lng=${pObj.lng}`,{timeoutMs:6000},0).catch(()=>null);}else if(smartTool==='calc')smartToolPromise=Promise.resolve({});else if(smartTool==='matches')smartToolPromise=fetchSmartMatches();else if(type==='all'&&page===1&&defaultQuery.trim())webAnswerPromise=fetchSearchData(defaultQuery,1,'answers').catch(err=>{console.error('[Bardy AI] Service unavailable:',err?.status||'network_error',err?.message||err);return null;});data=await fetchSearchData(defaultQuery,page,type);}if(!data?.success)throw Error(data?.error||'search failed');if(type==='news')renderNewsFilters(data);const suggestion=document.getElementById('querySuggestion');if(suggestion&&data.suggestion&&data.rewrittenQuery&&data.rewrittenQuery!==q){suggestion.hidden=false;suggestion.innerHTML='<span>'+esc(data.suggestion)+'</span> <button type="button" class="use-suggestion" data-use-rewrite>استخدم الاقتراح</button>';suggestion.querySelector('[data-use-rewrite]').addEventListener('click',()=>{location.href=tabPagePath(type)+'?q='+encodeURIComponent(data.rewrittenQuery);});}const status=document.getElementById('resultStatus');if(status)status.textContent='';const list=document.getElementById('resultList');renderPagination(data,type);list.innerHTML=renderResults(data,type,defaultQuery,infoData);if(type==='all'&&page===1&&!smartTool&&webAnswerPromise&&!data?.ai){const pending=document.createElement('div');pending.className='web-ai-overview-slot';pending.dataset.aiPending='true';pending.innerHTML=answerLoadingCard(defaultQuery);list.insertBefore(pending,list.firstChild);}if(type==='events'){const evRoot=list.querySelector('[data-events-ui]');evApply(evRoot);evDetectCityOnce(evRoot);}if(type==='all'&&page===1){if(smartTool&&smartToolPromise){smartToolPromise.then(toolData=>{if(!toolData&&smartTool!=='calc'&&smartTool!=='prayer'&&smartTool!=='matches')return;const htmlCard=renderSmartToolCard(smartTool,toolData,defaultQuery);if(!htmlCard)return;const slot=document.createElement('div');slot.className='web-ai-overview-slot';slot.innerHTML=htmlCard;list.insertBefore(slot,list.firstChild);bindSmartToolCard(slot);});}else{const inlineAi=data?.ai&&(data.ai.answer||data.ai.items?.[0]?.text)?{success:true,...data.ai}:null;if(inlineAi){const overview=document.createElement('div');overview.className='web-ai-overview-slot';overview.innerHTML=renderAnswerCard(inlineAi,defaultQuery,true);list.insertBefore(overview,list.firstChild);syncAnswerExpanders();}else if(webAnswerPromise){const timeout=new Promise(resolve=>setTimeout(()=>{console.warn('[Bardy AI] Timed out');resolve(null);},15000));Promise.race([webAnswerPromise,timeout]).then(answerData=>{const text=answerData?.items?.[0]?.text||answerData?.items?.[0]?.description||answerData?.answer;const pending=list.querySelector('[data-ai-pending]');if(!answerData?.success||!text){if(answerData&&!answerData.success)console.error('[Bardy AI] Error response:',answerData?.status||answerData?.code||403,answerData?.error||'unavailable');pending?.remove();return;}const overview=document.createElement('div');overview.className='web-ai-overview-slot';overview.innerHTML=renderAnswerCard(answerData,defaultQuery,true);if(pending)pending.replaceWith(overview);else list.insertBefore(overview,list.firstChild);syncAnswerExpanders();}).catch(err=>{list.querySelector('[data-ai-pending]')?.remove();console.error('[Bardy AI] Failed:',err?.status||'unknown',err);});}}}setupReaderInteractions();setupMediaInteractions();setupVideoInteractions();syncAnswerExpanders();restoreScroll();}catch(e){const status=document.getElementById('resultStatus');if(status)status.textContent='تعذر تنفيذ البحث';const list=document.getElementById('resultList');list.innerHTML=e?.code==='query_too_long'?queryTooLongCard(q,e.maxLength||SEARCH_QUERY_MAX):type==='answers'?answerErrorCard(q):type==='web'?webErrorCard(q):type==='images'?imageErrorCard(q):type==='events'?eventsErrorCard():genericSearchErrorCard(q);if(['all','answers','web','images','events','videos','news'].includes(type))list.querySelector('.answer-retry')?.addEventListener('click',()=>runSearch(q,page,type));console.error(e);}}
     const drawer=document.querySelector('[data-mobile-drawer]'),backdrop=document.querySelector('[data-menu-backdrop]');function closeMenu(){if(!drawer)return;drawer.classList.remove('open');backdrop.classList.remove('open');drawer.setAttribute('aria-hidden','true');document.querySelectorAll('[data-menu-open]').forEach(b=>b.setAttribute('aria-expanded','false'));}function openMenu(){if(!drawer)return;drawer.classList.add('open');backdrop.classList.add('open');drawer.setAttribute('aria-hidden','false');document.querySelectorAll('[data-menu-open]').forEach(b=>b.setAttribute('aria-expanded','true'));}document.addEventListener('click',e=>{if(e.target.closest('[data-menu-open]'))openMenu();else if(e.target.closest('[data-menu-close]')||e.target.closest('[data-menu-backdrop]'))closeMenu();});document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu();});document.querySelectorAll('.top-brand').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();location.href='/';}));const initialParams=new URLSearchParams(location.search);const pageType=document.body.dataset.tabType||initialParams.get('type')||DEFAULT_SEARCH_TYPE;const initial=initialParams.get('q')||'';const isTabPage=Boolean(document.body.dataset.tabType);if(isTabPage||initial||['all','web','answers','images','videos','news','games','events'].includes(pageType))runSearch(initial,Number(initialParams.get('page')||1),pageType==='info'?'web':pageType);else home();
