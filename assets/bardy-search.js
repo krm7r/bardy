@@ -420,6 +420,24 @@
       const leagueId='4829';
       const arMap={'al ahly':'الأهلي','al ahly sc':'الأهلي','zamalek':'الزمالك','zamalek sc':'الزمالك','pyramids':'بيراميدز','pyramids fc':'بيراميدز','al masry':'المصري','al masry sc':'المصري','ceramica cleopatra':'سيراميكا كليوباترا','enppi':'إنبي','ismaily':'الإسماعيلي','al ittihad alexandria':'الاتحاد السكندري','al ittihad':'الاتحاد السكندري','smouha':'سموحة','pharco':'فاركو','zed':'زد','zed fc':'زد','bank al ahly':'البنك الأهلي','national bank of egypt':'البنك الأهلي','modern sport':'مودرن سبورت','modern future':'مودرن سبورت','el gouna':'الجونة','tala\'ea el gaish':'طلائع الجيش','talaea el gaish':'طلائع الجيش','ghazl el mahalla':'غزل المحلة','petrojet':'بتروجت','haras el hodood':'حرس الحدود','al mokawloon':'المقاولون العرب','arab contractors':'المقاولون العرب','el dakhleya':'الداخلية','baladiyat el mahalla':'بلدية المحلة','wadi degla':'وادي دجلة','kahraba ismailia':'كهرباء الإسماعيلية'};
       const arName=n=>{const s=String(n||'').trim();if(!s)return 'فريق';if(/[\u0600-\u06FF]/.test(s))return s;const k=s.toLowerCase();return arMap[k]||Object.entries(arMap).find(([en])=>k.includes(en))?.[1]||s;};
+      let badges={};
+      try{const b=JSON.parse(localStorage.getItem('matchat:badges_v1')||'null');if(b?.v&&typeof b.v==='object')badges=b.v;}catch{}
+      const findBadge=(en,direct)=>{if(direct)return direct;const k=String(en||'').toLowerCase().replace(/[^a-z0-9]/g,'');return badges[k]||badges[en]||'';};
+      const dayTag=ms=>{
+        if(!ms)return '';
+        try{
+          const fmt=d=>new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Cairo'}).format(d);
+          const td=fmt(new Date()),md=fmt(new Date(ms));
+          if(md===td)return 'اليوم';
+          const tm=fmt(new Date(Date.now()+86400000));
+          if(md===tm)return 'غدًا';
+          return new Date(ms).toLocaleDateString('ar-EG-u-nu-latn',{timeZone:'Africa/Cairo',day:'numeric',month:'short'});
+        }catch{return '';}
+      };
+      const fmtT=ms=>{
+        if(!ms)return '';
+        try{return new Date(ms).toLocaleTimeString('ar-EG-u-nu-latn',{timeZone:'Africa/Cairo',hour:'numeric',minute:'2-digit'});}catch{return '';}
+      };
       const parseSdb=ev=>{
         if(!ev||!ev.strHomeTeam||!ev.strAwayTeam)return null;
         const ts=ev.strTimestamp?new Date(ev.strTimestamp.endsWith('Z')?ev.strTimestamp:ev.strTimestamp+'Z'):(ev.dateEvent?new Date(ev.dateEvent+'T'+(ev.strTime||'18:00:00')+'Z'):null);
@@ -429,16 +447,18 @@
         const isLive=/^(1h|2h|ht|et|p|live|in play|bt)/.test(st);
         const isPost=hasScore||/^(ft|aet|pen|finished|match finished)/.test(st);
         const state=isLive?'in':isPost?'post':'pre';
-        let timeLabel='',dateLabel='';
-        try{if(ms){const d=new Date(ms);timeLabel=d.toLocaleTimeString('ar-EG-u-nu-latn',{timeZone:'Africa/Cairo',hour:'numeric',minute:'2-digit'});dateLabel=d.toLocaleDateString('ar-EG-u-nu-latn',{timeZone:'Africa/Cairo',day:'numeric',month:'short'});}}catch{}
         return {
           ms,
           home:arName(ev.strHomeTeam),
           away:arName(ev.strAwayTeam),
+          homeBadge:findBadge(ev.strHomeTeam,ev.strHomeTeamBadge||''),
+          awayBadge:findBadge(ev.strAwayTeam,ev.strAwayTeamBadge||''),
           homeScore:hasScore?ev.intHomeScore:'',
           awayScore:hasScore?ev.intAwayScore:'',
           state,
-          label:state==='in'?'مباشر الآن':state==='post'?'انتهت':[dateLabel,timeLabel].filter(Boolean).join(' · '),
+          timeStr:fmtT(ms),
+          dayStr:dayTag(ms),
+          label:state==='in'?'مباشر':state==='post'?'انتهت':dayTag(ms),
           comp:'الدوري المصري'
         };
       };
@@ -465,9 +485,7 @@
             return pickTop(cached.v.map(m=>{
               const ms=Number(m.start||0);
               const state=m.status==='live'?'in':(m.status==='finished'||m.status==='ft')?'post':'pre';
-              let timeLabel='',dateLabel='';
-              try{if(ms){const d=new Date(ms);timeLabel=d.toLocaleTimeString('ar-EG-u-nu-latn',{timeZone:'Africa/Cairo',hour:'numeric',minute:'2-digit'});dateLabel=d.toLocaleDateString('ar-EG-u-nu-latn',{timeZone:'Africa/Cairo',day:'numeric',month:'short'});}}catch{}
-              return {ms,home:m.home?.ar||arName(m.home?.en),away:m.away?.ar||arName(m.away?.en),homeScore:m.homeScore??'',awayScore:m.awayScore??'',state,label:state==='in'?'مباشر الآن':state==='post'?'انتهت':[dateLabel,timeLabel].filter(Boolean).join(' · '),comp:m.compName||'الدوري المصري'};
+              return {ms,home:m.home?.ar||arName(m.home?.en),away:m.away?.ar||arName(m.away?.en),homeBadge:findBadge(m.home?.en||'',m.home?.badge||''),awayBadge:findBadge(m.away?.en||'',m.away?.badge||''),homeScore:m.homeScore??'',awayScore:m.awayScore??'',state,timeStr:fmtT(ms),dayStr:dayTag(ms),label:state==='in'?'مباشر':state==='post'?'انتهت':dayTag(ms),comp:m.compName||'الدوري المصري'};
             }));
           }
         }catch{}
@@ -601,15 +619,42 @@
       }
       if(tool==='matches'){
         const list=Array.isArray(data)?data:[];
+        const liveCount=list.filter(m=>m.state==='in').length;
+        const crest=(name,src)=>{
+          const ch=String(name||'ف').trim().slice(0,1);
+          const pal=['#087f5b','#b8862b','#1769aa','#9c36b5','#c92a2a','#2b8a3e'];
+          const bg=pal[(ch.charCodeAt(0)||0)%pal.length];
+          const fb=`<span class="sm-crest" style="background:${bg}">${esc(ch)}</span>`;
+          if(!src)return fb;
+          return `<span class="sm-crest is-img"><img src="${esc(src)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none';this.nextElementSibling.style.display='grid'"><span class="sm-crest" style="display:none;background:${bg}">${esc(ch)}</span></span>`;
+        };
+        const rows=list.map(m=>{
+          const isLive=m.state==='in';
+          const isFin=m.state==='post'&&m.homeScore!==''&&m.awayScore!=='';
+          const mid=isLive
+            ? `<strong class="sm-score">${esc(m.homeScore)} - ${esc(m.awayScore)}</strong><small>مباشر</small>`
+            : isFin
+            ? `<strong class="sm-score">${esc(m.homeScore)} - ${esc(m.awayScore)}</strong><small>انتهت</small>`
+            : `<strong>${esc(m.timeStr||'—')}</strong><small>${esc(m.dayStr||m.label||'')}</small>`;
+          return `<a class="sm-row${isLive?' is-live':''}" href="/tools/matches">
+            <div class="sm-side is-home"><span class="sm-name">${esc(m.home)}</span>${crest(m.home,m.homeBadge)}</div>
+            <div class="sm-mid">${mid}</div>
+            <div class="sm-side is-away">${crest(m.away,m.awayBadge)}<span class="sm-name">${esc(m.away)}</span></div>
+          </a>`;
+        }).join('');
         const body=list.length
-          ? `<div class="smart-matches-list">${list.map(m=>`<a class="smart-match-row" href="/tools/matches"><span class="smart-match-team">${esc(m.home)}</span><span class="smart-match-center"><div class="smart-match-score">${m.state==='pre'?'×':`${esc(m.homeScore)} - ${esc(m.awayScore)}`}</div><div class="smart-match-time">${esc(m.label)}</div></span><span class="smart-match-team is-away">${esc(m.away)}</span><div class="smart-match-comp">${esc(m.comp)}</div></a>`).join('')}</div>`
-          : `<p class="smart-match-empty">لا توجد مباريات معروضة حاليًا من جدول الدوري المصري — افتح صفحة الماتشات لمتابعة كل المواعيد والبطولات.</p>`;
-        return `<section class="smart-tool-card" data-smart-tool="matches">
-          <div class="smart-tool-head">
-            <div class="smart-tool-title"><span>⚽</span><strong>مواعيد المباريات</strong></div>
-            <a class="smart-tool-more" href="/tools/matches">كل الماتشات ←</a>
+          ? `<div class="sm-list">${rows}</div>`
+          : `<div class="sm-empty">لا توجد مباريات متاحة حاليًا من الدوري المصري.</div>`;
+        return `<section class="smart-tool-card is-matches-card" data-smart-tool="matches">
+          <div class="sm-head">
+            <span class="sm-badge">⚽ أهم مباريات الدوري المصري</span>
+            ${liveCount>0?`<span class="sm-live-pill">${liveCount} مباشر</span>`:''}
           </div>
           ${body}
+          <div class="sm-foot">
+            <span class="sm-sub">مواعيد ونتائج بتوقيت القاهرة</span>
+            <a class="sm-cta" href="/tools/matches">كل الماتشات</a>
+          </div>
         </section>`;
       }
       return '';
