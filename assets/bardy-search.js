@@ -416,33 +416,63 @@
       }catch{return null;}
     }
     function fetchSmartMatches(){
-      return fetch('https://site.web.api.espn.com/apis/site/v2/sports/soccer/egy.1/scoreboard',{signal:AbortSignal.timeout(5500)})
-        .then(r=>r.ok?r.json():null)
-        .then(json=>{
-          const events=Array.isArray(json?.events)?json.events:[];
-          return events.slice(0,4).map(ev=>{
-            const comp=ev?.competitions?.[0]||{};
-            const teams=Array.isArray(comp.competitors)?comp.competitors:[];
-            const home=teams.find(t=>t.homeAway==='home')||teams[0]||{};
-            const away=teams.find(t=>t.homeAway==='away')||teams[1]||{};
-            const st=ev?.status?.type||{};
-            const state=st.state||'pre';
-            const dt=ev?.date?new Date(ev.date):null;
-            let timeLabel='';
-            try{timeLabel=dt?dt.toLocaleTimeString('ar-EG-u-nu-latn',{timeZone:'Africa/Cairo',hour:'numeric',minute:'2-digit'}):'';}catch{}
-            let dateLabel='';
-            try{dateLabel=dt?dt.toLocaleDateString('ar-EG-u-nu-latn',{timeZone:'Africa/Cairo',day:'numeric',month:'short'}):'';}catch{}
-            return {
-              home:home?.team?.displayName||home?.team?.name||'فريق 1',
-              away:away?.team?.displayName||away?.team?.name||'فريق 2',
-              homeScore:state!=='pre'?home?.score:'',
-              awayScore:state!=='pre'?away?.score:'',
-              state,
-              label:state==='in'?'مباشر الآن':state==='post'?'انتهت':[dateLabel,timeLabel].filter(Boolean).join(' · '),
-              comp:json?.leagues?.[0]?.name||'الدوري المصري'
-            };
-          });
-        }).catch(()=>[]);
+      const sdbBase='https://www.thesportsdb.com/api/v1/json/123/';
+      const leagueId='4829';
+      const arMap={'al ahly':'الأهلي','al ahly sc':'الأهلي','zamalek':'الزمالك','zamalek sc':'الزمالك','pyramids':'بيراميدز','pyramids fc':'بيراميدز','al masry':'المصري','al masry sc':'المصري','ceramica cleopatra':'سيراميكا كليوباترا','enppi':'إنبي','ismaily':'الإسماعيلي','al ittihad alexandria':'الاتحاد السكندري','al ittihad':'الاتحاد السكندري','smouha':'سموحة','pharco':'فاركو','zed':'زد','zed fc':'زد','bank al ahly':'البنك الأهلي','national bank of egypt':'البنك الأهلي','modern sport':'مودرن سبورت','modern future':'مودرن سبورت','el gouna':'الجونة','tala\'ea el gaish':'طلائع الجيش','talaea el gaish':'طلائع الجيش','ghazl el mahalla':'غزل المحلة','petrojet':'بتروجت','haras el hodood':'حرس الحدود','al mokawloon':'المقاولون العرب','arab contractors':'المقاولون العرب','el dakhleya':'الداخلية','baladiyat el mahalla':'بلدية المحلة','wadi degla':'وادي دجلة','kahraba ismailia':'كهرباء الإسماعيلية'};
+      const arName=n=>{const s=String(n||'').trim();if(!s)return 'فريق';if(/[\u0600-\u06FF]/.test(s))return s;const k=s.toLowerCase();return arMap[k]||Object.entries(arMap).find(([en])=>k.includes(en))?.[1]||s;};
+      const parseSdb=ev=>{
+        if(!ev||!ev.strHomeTeam||!ev.strAwayTeam)return null;
+        const ts=ev.strTimestamp?new Date(ev.strTimestamp.endsWith('Z')?ev.strTimestamp:ev.strTimestamp+'Z'):(ev.dateEvent?new Date(ev.dateEvent+'T'+(ev.strTime||'18:00:00')+'Z'):null);
+        const ms=ts&&!isNaN(ts.getTime())?ts.getTime():0;
+        const hasScore=ev.intHomeScore!==null&&ev.intHomeScore!==''&&ev.intHomeScore!==undefined&&ev.intAwayScore!==null&&ev.intAwayScore!==''&&ev.intAwayScore!==undefined;
+        const st=String(ev.strStatus||'').toLowerCase();
+        const isLive=/^(1h|2h|ht|et|p|live|in play|bt)/.test(st);
+        const isPost=hasScore||/^(ft|aet|pen|finished|match finished)/.test(st);
+        const state=isLive?'in':isPost?'post':'pre';
+        let timeLabel='',dateLabel='';
+        try{if(ms){const d=new Date(ms);timeLabel=d.toLocaleTimeString('ar-EG-u-nu-latn',{timeZone:'Africa/Cairo',hour:'numeric',minute:'2-digit'});dateLabel=d.toLocaleDateString('ar-EG-u-nu-latn',{timeZone:'Africa/Cairo',day:'numeric',month:'short'});}}catch{}
+        return {
+          ms,
+          home:arName(ev.strHomeTeam),
+          away:arName(ev.strAwayTeam),
+          homeScore:hasScore?ev.intHomeScore:'',
+          awayScore:hasScore?ev.intAwayScore:'',
+          state,
+          label:state==='in'?'مباشر الآن':state==='post'?'انتهت':[dateLabel,timeLabel].filter(Boolean).join(' · '),
+          comp:'الدوري المصري'
+        };
+      };
+      const pickTop=list=>{
+        const now=Date.now();
+        const clean=list.filter(Boolean);
+        const live=clean.filter(m=>m.state==='in');
+        const next=clean.filter(m=>m.state==='pre'&&m.ms>=now-7200000).sort((a,b)=>a.ms-b.ms);
+        const past=clean.filter(m=>m.state==='post').sort((a,b)=>b.ms-a.ms);
+        const out=[...live,...next];
+        if(out.length<4)out.push(...past.slice(0,4-out.length));
+        return out.slice(0,4);
+      };
+      return Promise.all([
+        fetch(sdbBase+'eventsnextleague.php?id='+leagueId,{signal:AbortSignal.timeout(7000)}).then(r=>r.ok?r.json():null).catch(()=>null),
+        fetch(sdbBase+'eventspastleague.php?id='+leagueId,{signal:AbortSignal.timeout(7000)}).then(r=>r.ok?r.json():null).catch(()=>null)
+      ]).then(([nx,ps])=>{
+        const raw=[...(Array.isArray(nx?.events)?nx.events:[]),...(Array.isArray(ps?.events)?ps.events:[])];
+        const parsed=pickTop(raw.map(parseSdb));
+        if(parsed.length)return parsed;
+        try{
+          const cached=JSON.parse(localStorage.getItem('matchat_card:sdb_near')||'null');
+          if(Array.isArray(cached?.v)&&cached.v.length){
+            return pickTop(cached.v.map(m=>{
+              const ms=Number(m.start||0);
+              const state=m.status==='live'?'in':(m.status==='finished'||m.status==='ft')?'post':'pre';
+              let timeLabel='',dateLabel='';
+              try{if(ms){const d=new Date(ms);timeLabel=d.toLocaleTimeString('ar-EG-u-nu-latn',{timeZone:'Africa/Cairo',hour:'numeric',minute:'2-digit'});dateLabel=d.toLocaleDateString('ar-EG-u-nu-latn',{timeZone:'Africa/Cairo',day:'numeric',month:'short'});}}catch{}
+              return {ms,home:m.home?.ar||arName(m.home?.en),away:m.away?.ar||arName(m.away?.en),homeScore:m.homeScore??'',awayScore:m.awayScore??'',state,label:state==='in'?'مباشر الآن':state==='post'?'انتهت':[dateLabel,timeLabel].filter(Boolean).join(' · '),comp:m.compName||'الدوري المصري'};
+            }));
+          }
+        }catch{}
+        return [];
+      }).catch(()=>[]);
     }
     function buildLocalEgyptEvents(){
       const now=new Date();
